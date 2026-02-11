@@ -124,7 +124,7 @@
             <div class="p-6 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center overflow-hidden">
-                        <img src="ganesh je whitout bg white.png" alt="Logo" class="w-full h-full object-contain" />
+                        <img src="img/ganesh je whitout bg white.png" alt="Logo" class="w-full h-full object-contain" />
                     </div>
                     <div>
                         <h1 class="font-bold text-base leading-tight">Ganesh CW</h1>
@@ -831,11 +831,14 @@
             <div id="viewMaintenance" class="hidden">
                 <header class="h-16 flex items-center justify-between mb-8">
                     <h2 class="text-3xl font-bold tracking-tight">Maintenance & Holidays</h2>
+                    <button onclick="toggleMaintenanceForm()" class="bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all">
+                        <span class="material-symbols-outlined">tune</span>
+                        Toggle Form
+                    </button>
                 </header>
 
                 <!-- Add Maintenance Form -->
-                <div
-                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden mb-8">
+                <div id="maintenanceFormContainer" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden mb-8">
                     <div class="p-6 border-b border-slate-200 dark:border-slate-800">
                         <h3 class="text-lg font-bold">Block Booking Slots</h3>
                         <p class="text-sm text-slate-500">Set maintenance periods to prevent new bookings</p>
@@ -864,7 +867,11 @@
                                 class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
                                 placeholder="e.g., Holiday, Personal Leave, Machine Service, Festival Closed"></textarea>
                         </div>
-                        <div class="flex justify-end">
+                        <div class="flex justify-end gap-3">
+                            <button type="button" onclick="toggleMaintenanceForm()"
+                                class="px-6 py-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold transition-all">
+                                Cancel
+                            </button>
                             <button type="submit"
                                 class="px-8 py-2.5 rounded-lg bg-primary text-white font-semibold hover:bg-blue-600 shadow-lg shadow-blue-500/20 transition-all">
                                 Add Maintenance Block

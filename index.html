@@ -14,28 +14,21 @@
 
 <body>
 
-  <!-- Premium Navbar/Header -->
-  <header class="main-header">
-    <div class="nav-container">
-      <div class="brand-box" onclick="window.location.href='index.html'">
-        <img src="img/logo4.png" alt="Ganesh Logo" class="brand-logo">
-        <div class="brand-text">
-          <h1 class="brand-name">Ganesh Car <span class="accent">Washing</span></h1>
-          <p class="brand-tagline">Premium Detailing Center</p>
-        </div>
-      </div>
-      <div class="header-offer-marquee">
-        <div class="marquee-content">
-          <span>✨ Free Pickup & Drop on Car Bookings (Kadi Location) ✨</span>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button id="themeToggle" class="theme-switch-btn" title="Toggle Theme">
-          <span class="theme-icon">🌙</span>
-        </button>
-      </div>
-    </div>
-  </header>
+  <!-- Placeholder for Dynamic Header -->
+  <div id="header-placeholder"></div>
+
+  <script>
+    // Load Header Dynamically
+    fetch('header.html')
+      .then(response => response.text())
+      .then(data => {
+        document.getElementById('header-placeholder').innerHTML = data;
+        // Re-initialize theme toggle after header is loaded
+        if (typeof initThemeToggle === 'function') {
+          initThemeToggle();
+        }
+      });
+  </script>
   
   <!-- Premium Immersive Hero Section -->
   <section class="hero-immersive">

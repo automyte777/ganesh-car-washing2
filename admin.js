@@ -1,4 +1,4 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbzXPsITL6s7Zt_nTXYch_YLZIYlXqPKYX-Jss5bUh_J34ZBV2NFv9XU6TCbf0OTeSl6/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxJ0DeT5BSGyA7Sm4n9oC1FGpVyRbuXbPG4NRj0EN90dF2YdeupI5OaQjyUnT1gRfRT/exec";
 
 // --- Session Configuration ---
 const SESSION_TIMEOUT = 5 * 60 * 1000; // 5 minutes
@@ -1133,12 +1133,25 @@ function calculateFinancials(startDateStr, endDateStr) {
     const manualOutExpense = manualOutTrans.reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
     const manualOutCount = manualOutTrans.length;
 
-    // 4. Calculate Total Revenue (NEW FORMULA: Online + Manual IN - Manual OUT)
-    const totalRevenue = onlineRevenue + manualInRevenue - manualOutExpense;
+    // 4. Calculate Totals
     const totalBookingsCount = onlineCount + manualInCount;
 
-    // 5. Calculate Income Percentages (before subtracting expenses)
+    // Calculate Pending vs Completed for Online Bookings
+    const onlineCompletedList = allBookings.filter(b => {
+        const s = (b.status || "").toLowerCase();
+        return s.includes("complet") || s.includes("done");
+    });
+    const onlineCompletedCount = onlineCompletedList.length;
+    const onlinePendingCount = onlineCount - onlineCompletedCount;
+
+    // Manual Transactions are treated as completed
+    const totalCompletedCount = onlineCompletedCount + manualInCount;
+    const totalPendingCount = onlinePendingCount;
+
+    // 5. Calculate Revenue and Percentages
+    const totalRevenue = onlineRevenue + manualInRevenue - manualOutExpense;
     const totalIncomeBeforeExpense = onlineRevenue + manualInRevenue;
+
     const onlinePercent = totalIncomeBeforeExpense > 0
         ? ((onlineRevenue / totalIncomeBeforeExpense) * 100).toFixed(1)
         : '0';
@@ -1146,21 +1159,29 @@ function calculateFinancials(startDateStr, endDateStr) {
         ? ((manualInRevenue / totalIncomeBeforeExpense) * 100).toFixed(1)
         : '0';
 
-    // Update Financial Cards if they exist (View 2)
-    if (document.getElementById('finTotalRevenue')) document.getElementById('finTotalRevenue').innerText = '₹' + totalRevenue.toLocaleString();
-    if (document.getElementById('finOnlineIncome')) document.getElementById('finOnlineIncome').innerText = '₹' + onlineRevenue.toLocaleString();
-    if (document.getElementById('finManualIncome')) document.getElementById('finManualIncome').innerText = '₹' + manualInRevenue.toLocaleString();
-    if (document.getElementById('finOfflineExpense')) document.getElementById('finOfflineExpense').innerText = '₹' + manualOutExpense.toLocaleString();
+    // --- DOM Updates ---
 
-    // Update Percentage Displays
-    if (document.getElementById('finOnlinePercent')) document.getElementById('finOnlinePercent').innerText = onlinePercent + '%';
-    if (document.getElementById('finManualPercent')) document.getElementById('finManualPercent').innerText = manualPercent + '%';
+    // 1. Financial Cards
+    const safeSetText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = text;
+    };
 
-    // Update Analytics Breakdown (View 2)
-    if (document.getElementById('analyticsTotal')) document.getElementById('analyticsTotal').innerText = totalBookingsCount.toLocaleString();
-    if (document.getElementById('analyticsOnlineCount')) document.getElementById('analyticsOnlineCount').innerText = onlineCount.toLocaleString();
-    if (document.getElementById('analyticsManualCount')) document.getElementById('analyticsManualCount').innerText = manualInCount.toLocaleString();
-    if (document.getElementById('analyticsManualOutCount')) document.getElementById('analyticsManualOutCount').innerText = manualOutCount.toLocaleString();
+    safeSetText('finTotalRevenue', '₹' + totalRevenue.toLocaleString());
+    safeSetText('finOnlineIncome', '₹' + onlineRevenue.toLocaleString());
+    safeSetText('finManualIncome', '₹' + manualInRevenue.toLocaleString());
+    safeSetText('finOfflineExpense', '₹' + manualOutExpense.toLocaleString());
+    safeSetText('finOnlinePercent', onlinePercent + '%');
+    safeSetText('finManualPercent', manualPercent + '%');
+
+    // 2. Analytics Breakdown
+    safeSetText('analyticsTotal', totalBookingsCount.toLocaleString());
+    safeSetText('analyticsPending', totalPendingCount.toLocaleString());
+    safeSetText('analyticsCompleted', totalCompletedCount.toLocaleString());
+
+    safeSetText('analyticsOnlineCount', onlineCount.toLocaleString());
+    safeSetText('analyticsManualCount', manualInCount.toLocaleString());
+    safeSetText('analyticsManualOutCount', manualOutCount.toLocaleString());
 
     // Render consolidated table
     renderConsolidatedTable(startDateStr, endDateStr);
@@ -1752,6 +1773,18 @@ async function toggleMaintenanceStatus(id) {
     } catch (error) {
         console.error('Error toggling status:', error);
         alert('❌ Failed to update status');
+    }
+}
+
+// Toggle maintenance form visibility
+function toggleMaintenanceForm() {
+    const container = document.getElementById('maintenanceFormContainer');
+    if (container) {
+        if (container.classList.contains('hidden')) {
+            container.classList.remove('hidden');
+        } else {
+            container.classList.add('hidden');
+        }
     }
 }
 

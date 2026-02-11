@@ -1,4 +1,4 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbxi6Qxsk4wvFagv7kyc6tuujFHQnUz0c1TXLCaqyUI4k-pAOQg0oMDqRfA2XIIeugGa/exec"; // Updated URL
+const API_URL = "https://script.google.com/macros/s/AKfycbxJ0DeT5BSGyA7Sm4n9oC1FGpVyRbuXbPG4NRj0EN90dF2YdeupI5OaQjyUnT1gRfRT/exec"; // Updated URL
 
 // Global Constants & Helpers
 const today = new Date();
@@ -205,20 +205,36 @@ if (dateInput) {
                         opt.value = s; opt.textContent = s;
 
                         // Integrated Maintenance Block Logic
-                        if (s !== "Any Time" && typeof isSlotBlocked === "function") {
+                        if (typeof isSlotBlocked === "function") {
                             try {
-                                // Convert "08:00 AM" to "08:00" (24h) for checking
-                                const startPart = s.split(" - ")[0];
-                                const [tPart, mod] = startPart.split(" ");
-                                let [h, m] = tPart.split(":").map(Number);
-                                if (mod === "PM" && h !== 12) h += 12;
-                                if (mod === "AM" && h === 12) h = 0;
-                                const time24 = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+                                if (s === "Any Time") {
+                                    // For "Any Time", we pass null and let the integration handle full-day logic
+                                    if (isSlotBlocked(dateInput.value, null, null)) {
+                                        opt.classList.add('disabled');
+                                        opt.disabled = true;
+                                        opt.style.display = 'none';
+                                    }
+                                } else {
+                                    // Extract start and end times from range (e.g. "08:00 AM - 09:00 AM")
+                                    const parts = s.split(" - ");
+                                    if (parts.length === 2) {
+                                        const parseTime = (t) => {
+                                            let [time, modifier] = t.split(" ");
+                                            let [hours, minutes] = time.split(":").map(Number);
+                                            if (modifier === "PM" && hours !== 12) hours += 12;
+                                            if (modifier === "AM" && hours === 12) hours = 0;
+                                            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+                                        };
 
-                                if (isSlotBlocked(dateInput.value, time24)) {
-                                    opt.classList.add('disabled');
-                                    opt.disabled = true;
-                                    opt.style.display = 'none';
+                                        const startTime24 = parseTime(parts[0]);
+                                        const endTime24 = parseTime(parts[1]);
+
+                                        if (isSlotBlocked(dateInput.value, startTime24, endTime24)) {
+                                            opt.classList.add('disabled');
+                                            opt.disabled = true;
+                                            opt.style.display = 'none';
+                                        }
+                                    }
                                 }
                             } catch (err) {
                                 console.warn("Slot block check failed for:", s, err);
@@ -793,25 +809,38 @@ if (servicesWrapper && servicesTrack) {
     };
 }
 // --- Theme Toggle Logic ---
-const themeToggle = document.getElementById('themeToggle');
-const body = document.body;
-const themeIcon = themeToggle ? themeToggle.querySelector('.theme-icon') : null;
+window.initThemeToggle = function () {
+    const themeToggle = document.getElementById('themeToggle');
+    const body = document.body;
+    const themeIcon = themeToggle ? themeToggle.querySelector('.theme-icon') : null;
 
-// Check for saved theme
-const savedTheme = localStorage.getItem('theme');
-if (savedTheme === 'light') {
-    body.classList.add('light-theme');
-    if (themeIcon) themeIcon.innerText = '☀️';
-}
+    // Check for saved theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+        body.classList.add('light-theme');
+        if (themeIcon) themeIcon.innerText = '☀️';
+    } else {
+        body.classList.remove('light-theme');
+        if (themeIcon) themeIcon.innerText = '🌙';
+    }
 
-if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-        body.classList.toggle('light-theme');
-        const isLight = body.classList.contains('light-theme');
-        localStorage.setItem('theme', isLight ? 'light' : 'dark');
-        if (themeIcon) themeIcon.innerText = isLight ? '☀️' : '🌙';
-    });
-}
+    if (themeToggle) {
+        // Remove existing listener to avoid duplicates if called multiple times
+        const newToggle = themeToggle.cloneNode(true);
+        themeToggle.parentNode.replaceChild(newToggle, themeToggle);
+
+        newToggle.addEventListener('click', () => {
+            body.classList.toggle('light-theme');
+            const isLight = body.classList.contains('light-theme');
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+            const icon = newToggle.querySelector('.theme-icon');
+            if (icon) icon.innerText = isLight ? '☀️' : '🌙';
+        });
+    }
+};
+
+// Initial call for static pages
+document.addEventListener('DOMContentLoaded', initThemeToggle);
 
 // --- Back to Top Logic ---
 const backToTopBtn = document.getElementById('backToTop');

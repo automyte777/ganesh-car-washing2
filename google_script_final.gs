@@ -255,6 +255,69 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
+    // --- MAINTENANCE ACTIONS (POST) ---
+    if (action === "add_maintenance") {
+       const sessionToken = e.parameter.sessionToken;
+       const clientId = e.parameter.clientId;
+       const auth = checkSession(sessionToken, clientId);
+       if (!auth.success) return ContentService.createTextOutput(JSON.stringify(auth)).setMimeType(ContentService.MimeType.JSON);
+
+       const sheetName = "Maintenance";
+       let sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+       if (!sheet) {
+           sheet = SpreadsheetApp.getActiveSpreadsheet().insertSheet(sheetName);
+           sheet.appendRow(["ID", "Date", "Start Time", "End Time", "Description", "Status", "Timestamp"]);
+       }
+       if (sheet.getLastRow() === 0) {
+           sheet.appendRow(["ID", "Date", "Start Time", "End Time", "Description", "Status", "Timestamp"]);
+       }
+
+       const id = "MINT-" + Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
+       const timestamp = new Date().toISOString();
+       
+       sheet.appendRow([
+           id,
+           e.parameter.date,
+           e.parameter.startTime,
+           e.parameter.endTime,
+           e.parameter.description,
+           'Active',
+           timestamp
+       ]);
+
+       return ContentService.createTextOutput(JSON.stringify({ success: true, message: "Maintenance slot added" }))
+           .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "toggle_maintenance_status") {
+       const sessionToken = e.parameter.sessionToken;
+       const clientId = e.parameter.clientId;
+       const auth = checkSession(sessionToken, clientId);
+       if (!auth.success) return ContentService.createTextOutput(JSON.stringify(auth)).setMimeType(ContentService.MimeType.JSON);
+
+       const id = e.parameter.id;
+       const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Maintenance");
+       if (!sheet) return ContentService.createTextOutput(JSON.stringify({ success: false, message: "Maintenance sheet not found" })).setMimeType(ContentService.MimeType.JSON);
+
+       const data = sheet.getDataRange().getDisplayValues(); 
+       let found = false;
+       for (let i = 1; i < data.length; i++) {
+           if (data[i][0] === id) {
+               const currentStatus = data[i][5];
+               const newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
+               sheet.getRange(i + 1, 6).setValue(newStatus);
+               found = true;
+               break;
+           }
+       }
+
+       if (found) {
+           return ContentService.createTextOutput(JSON.stringify({ success: true, message: "Status updated" })).setMimeType(ContentService.MimeType.JSON);
+       } else {
+           return ContentService.createTextOutput(JSON.stringify({ success: false, message: "Slot not found" })).setMimeType(ContentService.MimeType.JSON);
+       }
+    }
+
   } catch (e) {
     return ContentService.createTextOutput(JSON.stringify({ success: false, message: e.toString() }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -526,6 +589,32 @@ function doGet(e) {
       });
 
       return ContentService.createTextOutput(JSON.stringify({ success: true, transactions: transactions })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "get_maintenance") {
+        const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Maintenance");
+        if (!sheet) {
+             return ContentService.createTextOutput(JSON.stringify({ success: true, slots: [] })).setMimeType(ContentService.MimeType.JSON);
+        }
+        
+        const data = sheet.getDataRange().getDisplayValues();
+        const slots = [];
+        if (data.length > 1) {
+            for (let i = 1; i < data.length; i++) {
+                const r = data[i];
+                slots.push({
+                    id: r[0],
+                    date: r[1],
+                    startTime: r[2],
+                    endTime: r[3],
+                    description: r[4],
+                    status: r[5],
+                    timestamp: r[6]
+                });
+            }
+        }
+        
+        return ContentService.createTextOutput(JSON.stringify({ success: true, slots: slots })).setMimeType(ContentService.MimeType.JSON);
     }
 
     return ContentService.createTextOutput(JSON.stringify({ success: false, message: "Invalid Action" })).setMimeType(ContentService.MimeType.JSON);
