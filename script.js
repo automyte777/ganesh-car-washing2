@@ -203,6 +203,28 @@ if (dateInput) {
                     available.forEach(s => {
                         let opt = document.createElement("option");
                         opt.value = s; opt.textContent = s;
+
+                        // Integrated Maintenance Block Logic
+                        if (s !== "Any Time" && typeof isSlotBlocked === "function") {
+                            try {
+                                // Convert "08:00 AM" to "08:00" (24h) for checking
+                                const startPart = s.split(" - ")[0];
+                                const [tPart, mod] = startPart.split(" ");
+                                let [h, m] = tPart.split(":").map(Number);
+                                if (mod === "PM" && h !== 12) h += 12;
+                                if (mod === "AM" && h === 12) h = 0;
+                                const time24 = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+
+                                if (isSlotBlocked(dateInput.value, time24)) {
+                                    opt.classList.add('disabled');
+                                    opt.disabled = true;
+                                    opt.style.display = 'none';
+                                }
+                            } catch (err) {
+                                console.warn("Slot block check failed for:", s, err);
+                            }
+                        }
+
                         slotSelect.appendChild(opt);
                     });
                     slotSelect.disabled = false;

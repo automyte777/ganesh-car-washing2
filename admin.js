@@ -16,6 +16,9 @@ if (!clientId) {
 let manualTransactions = [];
 let filteredTransactions = [];
 
+// --- Maintenance Slots Data ---
+let maintenanceSlots = [];
+
 // --- Initialization ---
 document.addEventListener('DOMContentLoaded', () => {
     if (currentSessionToken) {
@@ -111,13 +114,15 @@ function switchTab(tab) {
     const views = {
         'daily': document.getElementById('viewDaily'),
         'analytics': document.getElementById('viewAnalytics'),
-        'transactions': document.getElementById('viewTransactions')
+        'transactions': document.getElementById('viewTransactions'),
+        'maintenance': document.getElementById('viewMaintenance')
     };
 
     const navs = {
         'daily': document.getElementById('navDaily'),
         'analytics': document.getElementById('navAnalytics'),
-        'transactions': document.getElementById('navTransactions')
+        'transactions': document.getElementById('navTransactions'),
+        'maintenance': document.getElementById('navMaintenance')
     };
 
     // Hide all views
@@ -140,7 +145,10 @@ function switchTab(tab) {
     if (tab === 'daily') fetchBookings();
     if (tab === 'analytics') fetchAnalytics();
     if (tab === 'transactions') renderTransactionTable();
+    if (tab === 'maintenance') loadMaintenanceSlots();
 }
+
+
 
 // --- Transaction Switcher inside View 3 ---
 function switchTransactionTab(tab) {
@@ -402,7 +410,7 @@ async function logout() {
 
 // --- Daily Bookings Logic ---
 
-async function fetchBookings() {
+async function fetchBookings(customStart = null, customEnd = null) {
     const tableBody = document.getElementById('bookingTableBody');
     const tableLoading = document.getElementById('tableLoading');
 
@@ -410,13 +418,9 @@ async function fetchBookings() {
     const dFromInput = document.getElementById('filterDateFrom');
     const dToInput = document.getElementById('filterDateTo');
 
-    if (!dFromInput || !dToInput) {
-        console.error("Date inputs not found!");
-        return;
-    }
-
-    const dFrom = dFromInput.value;
-    const dTo = dToInput.value;
+    // Use custom dates (from Analytics) or Daily View inputs
+    const dFrom = customStart || (dFromInput ? dFromInput.value : null);
+    const dTo = customEnd || (dToInput ? dToInput.value : null);
 
     if (!dFrom || !dTo) {
         // Optional: Alert user to select dates? Or just return
@@ -443,7 +447,7 @@ async function fetchBookings() {
             allBookings = result.bookings;
             updateStats(allBookings);
             renderTable(allBookings);
-            calculateFinancials();
+            calculateFinancials(dFrom, dTo);
         } else {
             const errorMsg = result.message || "Unknown error occurred";
             if (errorMsg.toLowerCase().includes("session") || errorMsg.toLowerCase().includes("device")) {
@@ -1050,53 +1054,42 @@ function updateTransactionStats() {
 // --- Analytics Logic ---
 
 async function fetchAnalytics() {
+    // Get dates from the Analytics Header
+    const dFromInput = document.getElementById('analyticsDateFrom');
+    const dToInput = document.getElementById('analyticsDateTo');
+
+    // Set default if empty (Today?) or leave empty
+    if (!dFromInput.value || !dToInput.value) {
+        const today = new Date().toISOString().split('T')[0];
+        if (!dFromInput.value) dFromInput.value = today;
+        if (!dToInput.value) dToInput.value = today;
+    }
+
+    const dFrom = dFromInput.value;
+    const dTo = dToInput.value;
+
     try {
-        const response = await fetch(`${API_URL}?action=get_analytics&admin=true&sessionToken=${currentSessionToken}&clientId=${clientId}`);
-        const result = await response.json();
+        // Reuse fetchBookings logic to get Online Data for this range
+        // This updates 'allBookings' global with the filtered set
+        await fetchBookings(dFrom, dTo);
 
-        if (result.success) {
-            // Update UI with Server Data (Online Bookings)
-            if (document.getElementById('analyticsTotal')) document.getElementById('analyticsTotal').innerText = (result.totalBookings || 0).toLocaleString();
-            if (document.getElementById('analyticsPending')) document.getElementById('analyticsPending').innerText = (result.totalPending || 0).toLocaleString();
-            if (document.getElementById('analyticsCompleted')) document.getElementById('analyticsCompleted').innerText = (result.totalCompleted || 0).toLocaleString();
+        // fetchBookings calls calculateFinancials, but we can call it again if we want to be sure
+        // calculateFinancials(dFrom, dTo) is called inside fetchBookings now.
 
-            // Financials
-            const onlineRevenue = result.estimatedRevenue || 0; // Currently 0 from backend until price logic is fixed there
+        // We also need to fetch Manual Transactions to ensure we have the latest
+        // But loadTransactions() is called on init. 
+        // Ideally we should reload them too if we want "Real-time filter refresh"
+        // But the prompt says "Data only selected date range pr show thavu joiye."
+        // loadTransactions fetches ALL. filtering happens in calculateFinancials.
 
-            // Calculate ALL TIME Manual Income & Count
-            const manualInTrans = manualTransactions.filter(t => t.type === 'IN');
-            const manualIn = manualInTrans.reduce((sum, t) => sum + t.amount, 0);
-            const manualInCount = manualInTrans.length;
-
-            const onlineCount = result.totalBookings || 0;
-            const totalRevenue = onlineRevenue + manualIn;
-            const totalBookingsCount = onlineCount + manualInCount;
-
-            if (document.getElementById('finTotalRevenue')) document.getElementById('finTotalRevenue').innerText = '₹' + totalRevenue.toLocaleString();
-            if (document.getElementById('finOnlineIncome')) document.getElementById('finOnlineIncome').innerText = '₹' + onlineRevenue.toLocaleString();
-            if (document.getElementById('finManualIncome')) document.getElementById('finManualIncome').innerText = '₹' + manualIn.toLocaleString();
-
-            // Update Analytics Breakdown (All Time)
-            if (document.getElementById('analyticsTotal')) document.getElementById('analyticsTotal').innerText = totalBookingsCount.toLocaleString();
-            if (document.getElementById('analyticsOnlineCount')) document.getElementById('analyticsOnlineCount').innerText = onlineCount.toLocaleString();
-            if (document.getElementById('analyticsManualCount')) document.getElementById('analyticsManualCount').innerText = manualInCount.toLocaleString();
-
-            // Just refresh table for whatever is in datepicker for now to avoid empty table
-            // Just refresh table for whatever is in datepicker for now to avoid empty table
-            const filterDateObj = (datePickerFrom && datePickerFrom.valueAsDate) || new Date();
-            const d = String(filterDateObj.getDate()).padStart(2, '0');
-            const m = String(filterDateObj.getMonth() + 1).padStart(2, '0');
-            const y = filterDateObj.getFullYear();
-            const dateStr = `${d} /${m}/${y} `;
-            renderConsolidatedTable(dateStr);
-        }
     } catch (error) {
         console.error("Error fetching analytics:", error);
     }
 }
 
-function calculateFinancials() {
+function calculateFinancials(startDateStr, endDateStr) {
     // 1. Online Revenue (from allBookings which is now fetched for DATE RANGE)
+    // Note: allBookings is already filtered by the API call in fetchBookings
     const onlineRevenue = allBookings.reduce((sum, b) => {
         let val = parseFloat(b.parsedPrice) || parseFloat(b.price) || 0;
         if (val === 0 && b.serviceType) {
@@ -1108,40 +1101,102 @@ function calculateFinancials() {
     const onlineCount = allBookings.length;
 
     // 2. Manual Transactions (Filter by Date Range)
-    const dFrom = datePickerFrom.valueAsDate;
-    const dTo = datePickerTo.valueAsDate;
+    // Accept YYYY-MM-DD strings
+    let dFrom = null;
+    let dTo = null;
+    if (startDateStr) {
+        dFrom = new Date(startDateStr);
+        dFrom.setHours(0, 0, 0, 0);
+    }
+    if (endDateStr) {
+        dTo = new Date(endDateStr);
+        dTo.setHours(0, 0, 0, 0);
+    }
 
     // Helper to check range
     const isInRange = (dateStr) => {
         if (!dFrom || !dTo || !dateStr) return true; // Show all if no filter
         const [d, m, y] = dateStr.split('/');
-        const checkDate = new Date(`${y} -${m} -${d} `);
+        const checkDate = new Date(`${y}-${m}-${d}`);
         // Normalize time
         checkDate.setHours(0, 0, 0, 0);
-        dFrom.setHours(0, 0, 0, 0);
-        dTo.setHours(0, 0, 0, 0);
 
         return checkDate >= dFrom && checkDate <= dTo;
     };
 
     const manualInTrans = manualTransactions.filter(t => t.type === 'IN' && isInRange(t.date));
-    const manualInRevenue = manualInTrans.reduce((sum, t) => sum + t.amount, 0);
+    const manualInRevenue = manualInTrans.reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
     const manualInCount = manualInTrans.length;
 
-    const totalRevenue = onlineRevenue + manualInRevenue;
+    // 3. Manual OUT (Expenses)
+    const manualOutTrans = manualTransactions.filter(t => t.type === 'OUT' && isInRange(t.date));
+    const manualOutExpense = manualOutTrans.reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
+    const manualOutCount = manualOutTrans.length;
+
+    // 4. Calculate Total Revenue (NEW FORMULA: Online + Manual IN - Manual OUT)
+    const totalRevenue = onlineRevenue + manualInRevenue - manualOutExpense;
     const totalBookingsCount = onlineCount + manualInCount;
+
+    // 5. Calculate Income Percentages (before subtracting expenses)
+    const totalIncomeBeforeExpense = onlineRevenue + manualInRevenue;
+    const onlinePercent = totalIncomeBeforeExpense > 0
+        ? ((onlineRevenue / totalIncomeBeforeExpense) * 100).toFixed(1)
+        : '0';
+    const manualPercent = totalIncomeBeforeExpense > 0
+        ? ((manualInRevenue / totalIncomeBeforeExpense) * 100).toFixed(1)
+        : '0';
 
     // Update Financial Cards if they exist (View 2)
     if (document.getElementById('finTotalRevenue')) document.getElementById('finTotalRevenue').innerText = '₹' + totalRevenue.toLocaleString();
     if (document.getElementById('finOnlineIncome')) document.getElementById('finOnlineIncome').innerText = '₹' + onlineRevenue.toLocaleString();
     if (document.getElementById('finManualIncome')) document.getElementById('finManualIncome').innerText = '₹' + manualInRevenue.toLocaleString();
+    if (document.getElementById('finOfflineExpense')) document.getElementById('finOfflineExpense').innerText = '₹' + manualOutExpense.toLocaleString();
+
+    // Update Percentage Displays
+    if (document.getElementById('finOnlinePercent')) document.getElementById('finOnlinePercent').innerText = onlinePercent + '%';
+    if (document.getElementById('finManualPercent')) document.getElementById('finManualPercent').innerText = manualPercent + '%';
 
     // Update Analytics Breakdown (View 2)
     if (document.getElementById('analyticsTotal')) document.getElementById('analyticsTotal').innerText = totalBookingsCount.toLocaleString();
     if (document.getElementById('analyticsOnlineCount')) document.getElementById('analyticsOnlineCount').innerText = onlineCount.toLocaleString();
     if (document.getElementById('analyticsManualCount')) document.getElementById('analyticsManualCount').innerText = manualInCount.toLocaleString();
+    if (document.getElementById('analyticsManualOutCount')) document.getElementById('analyticsManualOutCount').innerText = manualOutCount.toLocaleString();
 
-    renderConsolidatedTable(dFrom, dTo);
+    // Render consolidated table
+    renderConsolidatedTable(startDateStr, endDateStr);
+}
+
+// Helper function to format date and time display
+function formatDateTime(dateStr, timeStr, timestamp) {
+    // Parse DD/MM/YYYY format
+    if (!dateStr || dateStr === 'N/A') return 'N/A';
+
+    const parts = dateStr.split('/');
+    if (parts.length !== 3) return dateStr;
+
+    const [d, m, y] = parts.map(p => parseInt(p.trim()));
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    let timeDisplay = '';
+
+    // Try to get time from timeStr (for online bookings)
+    if (timeStr && timeStr !== 'Any Time' && timeStr !== 'N/A') {
+        timeDisplay = timeStr;
+    }
+    // Try to extract from timestamp (for manual entries)
+    else if (timestamp) {
+        const date = new Date(timestamp);
+        const hours = date.getHours();
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        const displayHours = hours % 12 || 12;
+        timeDisplay = `${displayHours}:${minutes} ${ampm}`;
+    } else {
+        timeDisplay = 'Any Time';
+    }
+
+    return `${d} ${monthNames[m - 1]} ${y} — ${timeDisplay}`;
 }
 
 function renderConsolidatedTable(dFrom, dTo) {
@@ -1149,17 +1204,42 @@ function renderConsolidatedTable(dFrom, dTo) {
     if (!tbody) return;
     tbody.innerHTML = '';
 
-    // Helper to check range (scope issue, redefining)
+    // Get date filters from consolidated date pickers
+    const consolidatedFromInput = document.getElementById('consolidatedDateFrom');
+    const consolidatedToInput = document.getElementById('consolidatedDateTo');
+
+    // Use consolidated date pickers if available, otherwise fall back to daily booking dates
+    let fromDate = null;
+    let toDate = null;
+
+    if (consolidatedFromInput && consolidatedFromInput.value) {
+        fromDate = new Date(consolidatedFromInput.value);
+        fromDate.setHours(0, 0, 0, 0);
+    } else if (dFrom) {
+        fromDate = new Date(dFrom);
+        fromDate.setHours(0, 0, 0, 0);
+    }
+
+    if (consolidatedToInput && consolidatedToInput.value) {
+        toDate = new Date(consolidatedToInput.value);
+        toDate.setHours(23, 59, 59, 999);
+    } else if (dTo) {
+        toDate = new Date(dTo);
+        toDate.setHours(23, 59, 59, 999);
+    }
+
+    // Helper to check if date is in range
     const isInRange = (dateStr) => {
-        if (!dFrom || !dTo || !dateStr) return true;
-        const [d, m, y] = dateStr.split('/');
-        const checkDate = new Date(`${y} -${m} -${d} `);
+        if (!fromDate || !toDate || !dateStr) return true;
+        const parts = dateStr.split('/');
+        if (parts.length !== 3) return false;
+        const [d, m, y] = parts.map(p => p.trim());
+        const checkDate = new Date(parseInt(y), parseInt(m) - 1, parseInt(d));
         checkDate.setHours(0, 0, 0, 0);
-        const from = new Date(dFrom); from.setHours(0, 0, 0, 0);
-        const to = new Date(dTo); to.setHours(0, 0, 0, 0);
-        return checkDate >= from && checkDate <= to;
+        return checkDate >= fromDate && checkDate <= toDate;
     };
 
+    // Normalize Online Bookings
     const normalizedOnline = allBookings.map(b => {
         let price = parseFloat(b.parsedPrice) || parseFloat(b.price) || 0;
         if (price === 0 && b.serviceType) {
@@ -1167,68 +1247,359 @@ function renderConsolidatedTable(dFrom, dTo) {
             if (match) price = parseInt(match[1]);
         }
         return {
-            name: b.name,
-            date: b.date,
-            status: b.status || 'Pending',
+            name: b.name || 'Anonymous',
+            service: b.serviceType || 'Standard Wash',
+            address: b.address || 'N/A',
+            date: b.date || 'N/A',
+            timeSlot: b.timeSlot || 'Any Time',
             amount: price,
-            source: 'Online',
+            status: b.status || 'Pending',
+            source: 'Website Online Booking',
+            sourceType: 'online',
+            entryType: 'Booking',
+            description: b.notes || '-',
+            dataOrigin: 'Online System',
+            referenceId: b.bookingId || 'N/A',
+            timestamp: b.timestamp || Date.now(),
             raw: b
         };
     });
 
-    // Only manual transactions need filtering here as online are already API filtered
+    // Normalize Manual Transactions (Both IN and OUT)
     const normalizedManual = manualTransactions
-        .filter(t => t.type === 'IN' && isInRange(t.date))
-        .map(t => ({
-            name: t.name,
-            date: t.date,
-            status: 'Completed',
-            amount: t.amount,
-            source: 'Manual',
-            raw: t
-        }));
+        .filter(t => isInRange(t.date))
+        .map(t => {
+            // For Manual IN: use customer name from category
+            // For Manual OUT: use category as the "name"
+            let displayName = t.category || 'Unknown';
 
+            // Parse details for additional info
+            let details = {};
+            try {
+                details = (typeof t.details === 'string') ? JSON.parse(t.details) : t.details;
+            } catch (e) {
+                details = {};
+            }
+
+            // For IN transactions, try to get customer name
+            if (t.type === 'IN' && details.mobile) {
+                displayName = t.category || 'Customer';
+            }
+
+            // Determine entry type and data origin
+            const isIncome = t.type === 'IN';
+            const entryType = isIncome ? 'Manual Entry' : 'Expense';
+
+            return {
+                name: displayName,
+                service: t.item || t.category || 'N/A',
+                address: 'Offline Entry',
+                date: t.date || 'N/A',
+                amount: parseFloat(t.amount) || 0,
+                status: t.type, // 'IN' or 'OUT' as status
+                source: t.type === 'IN' ? 'Manual IN' : 'Manual OUT',
+                sourceType: 'manual',
+                entryType: entryType,
+                description: t.description || '-',
+                dataOrigin: 'Offline Admin Entry',
+                referenceId: t.id || 'N/A',
+                timestamp: t.timestamp || Date.now(),
+                raw: t
+            };
+        });
+
+    // Combine and sort by date (most recent first)
     const combined = [...normalizedOnline, ...normalizedManual];
 
-    // Sort combined by date desc (optional) or keep as is
+    // Sort by timestamp descending
+    combined.sort((a, b) => {
+        // Parse dates for proper sorting
+        const parseDate = (dateStr) => {
+            if (!dateStr || dateStr === 'N/A') return 0;
+            const parts = dateStr.split('/');
+            if (parts.length !== 3) return 0;
+            const [d, m, y] = parts.map(p => parseInt(p.trim()));
+            return new Date(y, m - 1, d).getTime();
+        };
+
+        const dateA = parseDate(a.date);
+        const dateB = parseDate(b.date);
+        return dateB - dateA; // Descending order
+    });
 
     if (combined.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-10 text-center text-gray-500">No records for this range.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" class="px-6 py-10 text-center text-gray-500">No records for this range.</td></tr>';
         return;
     }
 
     combined.forEach(item => {
-        const isOnline = item.source === 'Online';
+        const isOnline = item.sourceType === 'online';
+        const isManualIn = item.sourceType === 'manual' && item.status === 'IN';
+        const isManualOut = item.sourceType === 'manual' && item.status === 'OUT';
+
         const tr = document.createElement('tr');
-        tr.className = "hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors";
+        tr.className = "hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all duration-150";
+
+        // Determine status display and color
+        let statusDisplay = item.status;
+        let statusClass = '';
+
+        if (isOnline) {
+            const isCompleted = item.status.toLowerCase().includes('complet') || item.status.toLowerCase().includes('done');
+            statusClass = isCompleted
+                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-200 dark:border-amber-800';
+            statusDisplay = isCompleted ? 'Completed' : 'Pending';
+        } else if (isManualIn) {
+            statusClass = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800';
+            statusDisplay = 'Money IN';
+        } else if (isManualOut) {
+            statusClass = 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800';
+            statusDisplay = 'Money OUT';
+        }
+
+        // Source badge styling
+        let sourceBadgeClass = '';
+        let sourceIcon = '';
+
+        if (isOnline) {
+            sourceBadgeClass = 'text-blue-700 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-200 dark:border-blue-800';
+            sourceIcon = 'language';
+        } else if (isManualIn) {
+            sourceBadgeClass = 'text-orange-700 bg-orange-50 dark:bg-orange-900/30 dark:text-orange-400 border border-orange-200 dark:border-orange-800';
+            sourceIcon = 'add_circle';
+        } else {
+            sourceBadgeClass = 'text-red-700 bg-red-50 dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800';
+            sourceIcon = 'remove_circle';
+        }
+
+        // Format date and time
+        const formattedDateTime = formatDateTime(item.date, item.timeSlot, item.timestamp);
 
         tr.innerHTML = `
-    < td class="px-6 py-4" >
-        <div class="flex items-center space-x-3">
-            <div class="w-8 h-8 rounded-full ${isOnline ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-600' : 'bg-orange-100 dark:bg-orange-900/40 text-orange-600'}  flex items-center justify-center text-xs font-bold">
-                ${(item.name || "U").substring(0, 2).toUpperCase()}
-            </div>
-            <span class="font-medium">${item.name || 'Unknown'}</span>
-        </div>
-            </td >
-            <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">${item.date}</td>
             <td class="px-6 py-4">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${item.status.toLowerCase().includes('complet') ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'}">
-                    ${item.status}
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-full ${isOnline ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700' : isManualIn ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700' : 'bg-red-100 dark:bg-red-900/40 text-red-700'} flex items-center justify-center text-xs font-bold shadow-sm">
+                        ${(item.name || "U").substring(0, 2).toUpperCase()}
+                    </div>
+                    <span class="font-semibold text-sm text-slate-800 dark:text-slate-200">${item.name}</span>
+                </div>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">${item.service}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-xs text-slate-600 dark:text-slate-400 ${item.address === 'Offline Entry' ? 'italic font-medium' : ''}">${item.address}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">${formattedDateTime}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="font-bold text-sm text-slate-800 dark:text-slate-200">₹${item.amount.toLocaleString()}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${statusClass}">
+                    ${statusDisplay}
                 </span>
             </td>
-            <td class="px-6 py-4 font-bold text-sm">₹${item.amount}</td>
             <td class="px-6 py-4">
-                <div class="flex items-center space-x-1.5 text-xs font-medium ${isOnline ? 'text-blue-600 bg-blue-50 dark:bg-blue-900/20' : 'text-slate-600 bg-slate-100 dark:bg-slate-800'} px-2 py-1 rounded w-fit">
-                    <span class="material-symbols-outlined text-xs">${isOnline ? 'language' : 'edit_note'}</span>
+                <div class="flex items-center space-x-1.5 text-xs font-semibold ${sourceBadgeClass} px-2.5 py-1 rounded-md w-fit">
+                    <span class="material-symbols-outlined text-sm">${sourceIcon}</span>
                     <span>${item.source}</span>
                 </div>
             </td>
-`;
+            <td class="px-6 py-4">
+                <span class="text-xs text-slate-600 dark:text-slate-400 ${item.description === '-' ? 'italic text-slate-400' : ''}">${item.description}</span>
+            </td>
+            <td class="px-6 py-4">
+                <span class="text-xs font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">${item.referenceId}</span>
+            </td>
+        `;
         tbody.appendChild(tr);
     });
 }
 
+
+// Helper function to refresh consolidated table
+function refreshConsolidatedTable() {
+    // This is called by "Refresh" button in Analytics/Consolidated view
+    // Now it should just trigger fetchAnalytics which does everything
+    fetchAnalytics();
+}
+
+// Helper function to export consolidated data to Excel
+function exportConsolidatedToExcel() {
+    const consolidatedFromInput = document.getElementById('consolidatedDateFrom');
+    const consolidatedToInput = document.getElementById('consolidatedDateTo');
+
+    let fromDate = null;
+    let toDate = null;
+
+    if (consolidatedFromInput && consolidatedFromInput.value) {
+        fromDate = new Date(consolidatedFromInput.value);
+        fromDate.setHours(0, 0, 0, 0);
+    }
+
+    if (consolidatedToInput && consolidatedToInput.value) {
+        toDate = new Date(consolidatedToInput.value);
+        toDate.setHours(23, 59, 59, 999);
+    }
+
+    // Helper to check if date is in range
+    const isInRange = (dateStr) => {
+        if (!fromDate || !toDate || !dateStr) return true;
+        const parts = dateStr.split('/');
+        if (parts.length !== 3) return false;
+        const [d, m, y] = parts.map(p => p.trim());
+        const checkDate = new Date(parseInt(y), parseInt(m) - 1, parseInt(d));
+        checkDate.setHours(0, 0, 0, 0);
+        return checkDate >= fromDate && checkDate <= toDate;
+    };
+
+    // Prepare Online Bookings Data (All 11 columns)
+    const onlineData = allBookings.map(b => {
+        let price = parseFloat(b.parsedPrice) || parseFloat(b.price) || 0;
+        if (price === 0 && b.serviceType) {
+            const match = b.serviceType.match(/₹(\d+)/);
+            if (match) price = parseInt(match[1]);
+        }
+        return {
+            "Guest Name": b.name || 'Anonymous',
+            "Service / Category": b.serviceType || 'Standard Wash',
+            "Address": b.address || 'N/A',
+            "Date": b.date || 'N/A',
+            "Amount (₹)": price,
+            "Status": b.status || 'Pending',
+            "Source": "Website Online Booking",
+            "Entry Type": "Booking",
+            "Description / Notes": b.notes || '-',
+            "Data Origin": "Online System",
+            "Reference ID": b.bookingId || 'N/A',
+            "Mobile": b.mobile || 'N/A',
+            "Time Slot": b.timeSlot || 'Any Time',
+            "Pickup/Drop": b.pickupDrop || 'NO'
+        };
+    });
+
+    // Prepare Manual IN Data (All 11 columns)
+    const manualInData = manualTransactions
+        .filter(t => t.type === 'IN' && isInRange(t.date))
+        .map(t => {
+            let details = {};
+            try {
+                details = (typeof t.details === 'string') ? JSON.parse(t.details) : t.details;
+            } catch (e) {
+                details = {};
+            }
+
+            return {
+                "Guest Name": t.category || 'Customer',
+                "Service / Category": t.item || 'N/A',
+                "Address": "Offline Entry",
+                "Date": t.date || 'N/A',
+                "Amount (₹)": parseFloat(t.amount) || 0,
+                "Status": "Money IN",
+                "Source": "Manual IN",
+                "Entry Type": "Manual Entry",
+                "Description / Notes": t.description || '-',
+                "Data Origin": "Offline Admin Entry",
+                "Reference ID": t.id || 'N/A',
+                "Mobile": details.mobile || 'N/A',
+                "Vehicle Number": details.vehicleNo || 'N/A',
+                "Vehicle Type": details.vehicleType || 'N/A',
+                "Payment Method": t.method || 'Cash'
+            };
+        });
+
+    // Prepare Manual OUT Data (All 11 columns)
+    const manualOutData = manualTransactions
+        .filter(t => t.type === 'OUT' && isInRange(t.date))
+        .map(t => {
+            return {
+                "Guest Name": t.category || 'Expense',
+                "Service / Category": t.item || t.category || 'N/A',
+                "Address": "Offline Entry",
+                "Date": t.date || 'N/A',
+                "Amount (₹)": parseFloat(t.amount) || 0,
+                "Status": "Money OUT",
+                "Source": "Manual OUT",
+                "Entry Type": "Expense",
+                "Description / Notes": t.description || '-',
+                "Data Origin": "Offline Admin Entry",
+                "Reference ID": t.id || 'N/A',
+                "Expense Category": t.category || 'N/A',
+                "Payment Method": t.method || 'Cash'
+            };
+        });
+
+    // Create workbook
+    const wb = XLSX.utils.book_new();
+
+    // Add Online Bookings Sheet
+    if (onlineData.length > 0) {
+        const wsOnline = XLSX.utils.json_to_sheet(onlineData);
+        const wscolsOnline = Object.keys(onlineData[0]).map(k => ({ wch: 20 }));
+        wsOnline['!cols'] = wscolsOnline;
+        XLSX.utils.book_append_sheet(wb, wsOnline, "Online Bookings");
+    } else {
+        const wsOnline = XLSX.utils.json_to_sheet([{ "Note": "No Online Bookings in Selected Range" }]);
+        XLSX.utils.book_append_sheet(wb, wsOnline, "Online Bookings");
+    }
+
+    // Add Manual IN Sheet
+    if (manualInData.length > 0) {
+        const wsManualIn = XLSX.utils.json_to_sheet(manualInData);
+        const wscolsManualIn = Object.keys(manualInData[0]).map(k => ({ wch: 20 }));
+        wsManualIn['!cols'] = wscolsManualIn;
+        XLSX.utils.book_append_sheet(wb, wsManualIn, "Manual IN (Sales)");
+    } else {
+        const wsManualIn = XLSX.utils.json_to_sheet([{ "Note": "No Manual IN entries in Selected Range" }]);
+        XLSX.utils.book_append_sheet(wb, wsManualIn, "Manual IN (Sales)");
+    }
+
+    // Add Manual OUT Sheet
+    if (manualOutData.length > 0) {
+        const wsManualOut = XLSX.utils.json_to_sheet(manualOutData);
+        const wscolsManualOut = Object.keys(manualOutData[0]).map(k => ({ wch: 20 }));
+        wsManualOut['!cols'] = wscolsManualOut;
+        XLSX.utils.book_append_sheet(wb, wsManualOut, "Manual OUT (Expenses)");
+    } else {
+        const wsManualOut = XLSX.utils.json_to_sheet([{ "Note": "No Manual OUT entries in Selected Range" }]);
+        XLSX.utils.book_append_sheet(wb, wsManualOut, "Manual OUT (Expenses)");
+    }
+
+    // Generate filename with date range
+    let filename = "Consolidated_Bookings";
+    if (fromDate && toDate) {
+        const formatDate = (date) => {
+            const d = String(date.getDate()).padStart(2, '0');
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const y = date.getFullYear();
+            return `${d}-${m}-${y}`;
+        };
+        filename += `_${formatDate(fromDate)}_to_${formatDate(toDate)}`;
+    }
+    filename += ".xlsx";
+
+    // Save file
+    XLSX.writeFile(wb, filename);
+}
+
+// Initialize consolidated date pickers when analytics tab is loaded
+function initConsolidatedDatePickers() {
+    const consolidatedFromInput = document.getElementById('consolidatedDateFrom');
+    const consolidatedToInput = document.getElementById('consolidatedDateTo');
+
+    if (consolidatedFromInput && consolidatedToInput) {
+        const today = new Date();
+        consolidatedFromInput.valueAsDate = today;
+        consolidatedToInput.valueAsDate = today;
+
+        // Auto-refresh on date change
+        consolidatedFromInput.addEventListener('change', refreshConsolidatedTable);
+        consolidatedToInput.addEventListener('change', refreshConsolidatedTable);
+    }
+}
 
 
 
@@ -1247,3 +1618,196 @@ document.addEventListener("keypress", (e) => {
         }
     }
 });
+
+// ========================================
+// MAINTENANCE DASHBOARD FUNCTIONS
+// ========================================
+
+// Load maintenance slots from Google Sheets
+async function loadMaintenanceSlots() {
+    try {
+        const response = await fetch(`${API_URL}?action=get_maintenance&admin=true&sessionToken=${currentSessionToken}&clientId=${clientId}`);
+        const result = await response.json();
+        if (result.success) {
+            maintenanceSlots = result.slots || [];
+            renderMaintenanceTable();
+        }
+    } catch (e) {
+        console.error("Failed to load maintenance slots", e);
+    }
+}
+
+// Handle maintenance form submission
+async function handleMaintenanceAdd(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+
+    const data = {
+        action: 'add_maintenance',
+        date: formData.get('date'),
+        startTime: formData.get('startTime'),
+        endTime: formData.get('endTime'),
+        description: formData.get('description'),
+        status: 'Active',
+        sessionToken: currentSessionToken,
+        clientId: clientId
+    };
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            body: new URLSearchParams(data)
+        });
+        const result = await response.json();
+
+        if (result.success) {
+            alert('✅ Maintenance slot added successfully!');
+            form.reset();
+            loadMaintenanceSlots();
+        } else {
+            alert('❌ Error: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error adding maintenance:', error);
+        alert('❌ Failed to add maintenance slot');
+    }
+}
+
+// Render maintenance table
+function renderMaintenanceTable() {
+    const tbody = document.getElementById('maintenanceTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    if (maintenanceSlots.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-10 text-center text-slate-500">No maintenance slots scheduled</td></tr>';
+        return;
+    }
+
+    // Sort by date descending (latest first)
+    const sorted = [...maintenanceSlots].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+    sorted.forEach(slot => {
+        const isActive = slot.status === 'Active';
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors";
+
+        // Format date for display
+        const displayDate = slot.date || 'N/A';
+        const displayTime = `${slot.startTime || 'N/A'} - ${slot.endTime || 'N/A'}`;
+        const displayCreated = slot.timestamp ? new Date(slot.timestamp).toLocaleString() : 'N/A';
+
+        tr.innerHTML = `
+            <td class="px-6 py-4 font-medium text-slate-800 dark:text-slate-200">${displayDate}</td>
+            <td class="px-6 py-4 text-slate-700 dark:text-slate-300">${displayTime}</td>
+            <td class="px-6 py-4 text-slate-600 dark:text-slate-400">${slot.description || '-'}</td>
+            <td class="px-6 py-4">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase ${isActive ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800' : 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400 border border-gray-200 dark:border-gray-800'}">
+                    ${slot.status}
+                </span>
+            </td>
+            <td class="px-6 py-4 text-xs text-slate-500 dark:text-slate-400">${displayCreated}</td>
+            <td class="px-6 py-4 text-center">
+                ${isActive ? `
+                    <button onclick="toggleMaintenanceStatus('${slot.id}')" 
+                        class="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 font-semibold text-xs transition-colors">
+                        Deactivate
+                    </button>
+                ` : `
+                    <button onclick="toggleMaintenanceStatus('${slot.id}')" 
+                        class="text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 font-semibold text-xs transition-colors">
+                        Activate
+                    </button>
+                `}
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// Toggle maintenance status
+async function toggleMaintenanceStatus(id) {
+    if (!confirm('Are you sure you want to change the status of this maintenance slot?')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            body: new URLSearchParams({
+                action: 'toggle_maintenance_status',
+                id: id,
+                sessionToken: currentSessionToken,
+                clientId: clientId
+            })
+        });
+        const result = await response.json();
+
+        if (result.success) {
+            loadMaintenanceSlots();
+        } else {
+            alert('❌ Error: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error toggling status:', error);
+        alert('❌ Failed to update status');
+    }
+}
+
+// ========================================
+// SIDEBAR TOGGLE
+// ========================================
+
+function toggleSidebar() {
+    const sidebar = document.getElementById('adminSidebar');
+    const mainContent = document.getElementById('mainContent');
+    const overlay = document.getElementById('sidebarOverlay');
+    const isMobile = window.innerWidth < 768; // Tailwind md breakpoint
+
+    if (isMobile) {
+        // Mobile Logic
+        const isOpen = sidebar.style.transform === 'translateX(0px)' || sidebar.classList.contains('translate-x-0');
+
+        // We use classes for simpler Tailwind integration
+        // Default state (hidden): -translate-x-full
+        // Open state: translate-x-0
+
+        if (sidebar.classList.contains('-translate-x-full')) {
+            // OPEN
+            sidebar.classList.remove('-translate-x-full');
+            sidebar.classList.add('translate-x-0');
+            overlay.classList.remove('hidden');
+            setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+            setTimeout(() => overlay.classList.add('opacity-100'), 10);
+        } else {
+            // CLOSE
+            sidebar.classList.remove('translate-x-0');
+            sidebar.classList.add('-translate-x-full');
+            overlay.classList.remove('opacity-100');
+            overlay.classList.add('opacity-0');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+    } else {
+        // Desktop Logic
+        // By default sidebar has 'md:translate-x-0' and main has 'md:ml-64'
+        // To close, we override these.
+
+        if (sidebar.classList.contains('md:translate-x-0')) {
+            // It's OPEN (default), so CLOSE it
+            sidebar.classList.remove('md:translate-x-0');
+            sidebar.classList.add('-translate-x-full');
+
+            mainContent.classList.remove('md:ml-64');
+            mainContent.classList.add('ml-0');
+        } else {
+            // It's CLOSED, so OPEN it
+            sidebar.classList.remove('-translate-x-full');
+            sidebar.classList.add('md:translate-x-0');
+
+            mainContent.classList.remove('ml-0');
+            mainContent.classList.add('md:ml-64');
+        }
+    }
+}
+
