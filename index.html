@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Ganesh Car Wash Booking</title>
+  <link rel="stylesheet" href="style/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- Premium Navbar/Header -->
+  <header class="main-header">
+    <div class="nav-container">
+      <div class="brand-box" onclick="window.location.href='index.html'">
+        <img src="img/logo4.png" alt="Ganesh Logo" class="brand-logo">
+        <div class="brand-text">
+          <h1 class="brand-name">Ganesh Car <span class="accent">Washing</span></h1>
+          <p class="brand-tagline">Premium Detailing Center</p>
+        </div>
+      </div>
+      <div class="header-offer-marquee">
+        <div class="marquee-content">
+          <span>✨ Free Pickup & Drop on Car Bookings (Kadi Location) ✨</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="theme-switch-btn" title="Toggle Theme">
+          <span class="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  
+  <!-- Premium Immersive Hero Section -->
+  <section class="hero-immersive">
+    <div class="hero-bg-overlay"></div>
+    <div class="hero-wrapper">
+      <div class="hero-main-content">
+        <div class="badge-group">
+          <span class="status-badge"><span class="pulse"></span> Open Now</span>
+          <span class="hours-badge">8 AM - 7 PM</span>
+        </div>
+        <h2 class="hero-main-title">Crystal Clear <br><span class="highlight">Professional Care</span></h2>
+        <p class="hero-description">Experience the next level of car detailing. From express washes to deep restoration, we treat your vehicle with expert precision.</p>
+        <div class="hero-action-buttons">
+          <button class="btn-primary-glow" onclick="window.location.href='booking.html'">
+            <span class="btn-text">Book Your Service</span>
+            <span class="btn-icon">→</span>
+          </button>
+          <a class="btn-whatsapp-glass" href="https://wa.me/919265597516" target="_blank">
+            <svg class="whatsapp-hero-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.414 0 .004 5.422.002 12.056a11.81 11.81 0 001.591 5.95L0 24l6.111-1.605a11.776 11.776 0 005.934 1.586h.005c6.635 0 12.046-5.423 12.048-12.058a11.828 11.828 0 00-3.486-8.591l.002.002z"/></svg>
+            <span>Live Chat</span>
+          </a>
+        </div>
+      </div>
+      <div class="hero-media-showcase">
+        <div class="showcase-ring">
+          <img src="https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Premium Service" class="showcase-img">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="main-wrapper">
+    <!-- Services Section -->
+    <div class="services-container">
+      <h2 class="services-title reveal-on-scroll">Our Services</h2>
+      
+      <!-- Step 1: New Tabs Section -->
+      <div id="categorySection" class="tabs-container">
+        <div class="tabs-wrapper">
+          <button class="tab-item active" onclick="filterServices('car')">Car Wash</button>
+          <button class="tab-item" onclick="filterServices('bike')">Bike/Auto</button>
+          <button class="tab-item" onclick="filterServices('heavy')">Heavy Vehicle</button>
+        </div>
+      </div>
+
+      <!-- Filtered Services Display -->
+      <div id="servicesDisplay" class="filtered-services-container services-grid-mode">
+        <!-- Hidden header removed as requested -->
+        
+        <div class="services-wrapper">
+          <div class="services-track">
+            <!-- Service Cards -->
+            <!-- Car Category -->
+            <div class="card half" data-category="car">
+              <div class="title-card">
+                <p>QUICK WASH</p>
+              </div>
+              <div class="card-content">
+                <p class="title">🧼 કાર હાફ વોશ</p>
+                <div class="price-row"><span class="price-val">₹150</span></div>
+                <p class="description">બહારની ઝડપી સફાઈ</p>
+                <ul class="hover-list">
+                  <li>કારની બહાર પાણીથી વોશ</li>
+                  <li>શેમ્પૂ ક્લીનિંગ</li>
+                  <li>બોડી સાફ કરીને ડ્રાય</li>
+                </ul>
+                <button class="card-btn-full" onclick="window.location.href='booking.html?service=Half%20Washing%20(Bahar%20ni%20Safai)%20₹150'">Book Now</button>
+              </div>
+            </div>
+
+            <div class="card normal" data-category="car">
+              <div class="title-card">
+                <p>MOST POPULAR</p>
+              </div>
+              <div class="card-content">
+                <p class="title">🚿 કાર નોર્મલ વોશ</p>
+                <div class="price-row">
+                  <span class="price-sub">સ્મોલ:</span> <span class="price-val">₹250</span><br>
+                  <span class="price-sub">મોટી:</span> <span class="price-val">₹350</span>
+                </div>
+                <p class="description">અંદર + બહાર સફાઈ</p>
+                <ul class="hover-list">
+                  <li>ફોમ વોશ (બહાર)</li>
+                  <li>અંદરની ડસ્ટ ક્લીનિંગ</li>
+                  <li>ડેશબોર્ડ પોલિશ</li>
+                  <li>ટાયર અને વ્હીલ ક્લીનિંગ</li>
+                </ul>
+                <button class="card-btn-full" onclick="window.location.href='booking.html?service=Normal%20Washing%20(Small)%20₹250'">Book Now</button>
+              </div>
+            </div>
+
+            <div class="card premium" data-category="car">
+              <div class="title-card">
+                <p>BEST VALUE</p>
+              </div>
+              <div class="card-content">
+                <p class="title">✨ કાર પ્રીમિયમ વોશ</p>
+                <div class="price-row"><span class="price-val">₹500</span></div>
+                <p class="description">સંપૂર્ણ રેગ્યુલર ક્લીનિંગ</p>
+                <ul class="hover-list">
+                  <li>હાઈ ફોમ એક્સ્ટીરિયર વોશ</li>
+                  <li>સીટ અને ફ્લોર ક્લીનિંગ</li>
+                  <li>ડેશબોર્ડ પોલિશ</li>
+                  <li>ડોર પેનલ ક્લીનિંગ</li>
+                </ul>
+                <button class="card-btn-full" onclick="window.location.href='booking.html?service=Premium%20Washing%20₹500'">Book Now</button>
+              </div>
+            </div>
+
+            <div class="card deep" data-category="car">
+              <div class="title-card">
+                <p>ULTIMATE CARE</p>
+              </div>
+              <div class="card-content">
+                <p class="title">💎 કાર ડીપ ક્લીનિંગ</p>
+                <div class="price-row"><span class="price-val">₹1500</span></div>
+                <p class="description">ફુલ ઇન્ટીરિયર + એક્સ્ટીરિયર</p>
+                <ul class="hover-list">
+                  <li>સીટ અને કાર્પેટ ડીપ વોશ</li>
+                  <li>રૂફ અને બૂટ ક્લીનિંગ</li>
+                  <li>જર્મ અને દુર્ગંધ દૂર કરવી</li>
+                  <li>હાઈ પ્રેશર ક્લીનિંગ</li>
+                </ul>
+                <button class="card-btn-full" onclick="window.location.href='booking.html?service=Deep%20Cleaning%20(Full%20Wash)%20₹1500'">Book Now</button>
+              </div>
+            </div>
+
+            <div class="card bike-rickshaw" data-category="bike">
+              <div class="title-card">
+                <p>TWO & THREE WHEEL</p>
+              </div>
+              <div class="card-content">
+                <p class="title">🏍️ બાઈક & રિક્ષા</p>
+                <div class="price-row">
+                  <span class="price-sub">બાઈક:</span> <span class="price-val">₹70</span><br>
+                  <span class="price-sub">રિક્ષા:</span> <span class="price-val">₹100</span>
+                </div>
+                <p class="description">હાઈ પ્રેશર વોશ</p>
+                <ul class="hover-list">
+                  <li>શેમ્પૂ & ફોમ ક્લીનિંગ</li>
+                  <li>વ્હીલ & બોડી ક્લીનિંગ</li>
+                  <li>ડ્રાય અને ક્લીન ફિનિશ</li>
+                </ul>
+                <button class="card-btn-full" onclick="window.location.href='booking.html?service=Bike%20Wash%20₹70'">Book Now</button>
+              </div>
+            </div>
+
+            <div class="card traveller" data-category="heavy">
+              <div class="title-card">
+                <p>HEAVY VEHICLE</p>
+              </div>
+              <div class="card-content">
+                <p class="title">🚐 ટ્રાવેલર વોશિંગ</p>
+                <div class="price-row">
+                  <span class="price-sub">મિની:</span> <span class="price-val">₹1500</span><br>
+                  <span class="price-sub">હેવી:</span> <span class="price-val">₹2000</span>
+                </div>
+                <p class="description">સીટ સાથે સંપૂર્ણ ક્લીનિંગ</p>
+                <ul class="hover-list">
+                  <li>હાઈ પ્રેશર બહાર વોશ</li>
+                  <li>ગ્લાસ & મિરર ક્લીનિંગ</li>
+                  <li>ટાયર & હેવી વ્હીલ વોશ</li>
+                </ul>
+                <button class="card-btn-full" onclick="window.location.href='booking.html?service=Mini%20Traveller%20Wash%20₹1500'">Book Now</button>
+              </div>
+            </div>
+
+            <div class="card tractor" data-category="heavy">
+              <div class="title-card">
+                <p>LOADER VEHICLE</p>
+              </div>
+              <div class="card-content">
+                <p class="title">🚜 ટ્રેક્ટર & છોટા હાથી</p>
+                <div class="price-row"><span class="price-val">₹400</span></div>
+                <p class="description">હેવી માટી & ગંદકી માટે</p>
+                <ul class="hover-list">
+                  <li>બોડી, ટ્રોલી & લોડિંગ સફાઈ</li>
+                  <li>વ્હીલ & નીચેના ભાગની સફાઈ</li>
+                  <li>મજબૂત ડ્રાય & ક્લીન ફિનિશ</li>
+                </ul>
+                <button class="card-btn-full" onclick="window.location.href='booking.html?service=Tractor%20%26%20Chhota%20Hathi%20Wash%20₹400'">Book Now</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrolling Tags Section -->
+    <div class="tags-section">
+      <!-- Line 1: Fast Scroll -->
+      <div class="tag-row row-fast">
+        <div class="tag-track">
+          <span>Quick Service</span>
+          <span>Hygiene First</span>
+          <span>Mirror Finish</span>
+          <span>Daily Fresh</span>
+          <span>Pocket Friendly</span>
+          <span>Expert Care</span>
+          <span>Eco Friendly</span>
+          <!-- Duplicate for seamless scroll -->
+          <span>Quick Service</span>
+          <span>Hygiene First</span>
+          <span>Mirror Finish</span>
+          <span>Daily Fresh</span>
+          <span>Pocket Friendly</span>
+          <span>Expert Care</span>
+          <span>Eco Friendly</span>
+        </div>
+      </div>
+
+      <!-- Line 2: Reverse Scroll -->
+      <div class="tag-row row-reverse">
+        <div class="tag-track">
+          <span>High Pressure</span>
+          <span>Mud Removal</span>
+          <span>Tyre Shine</span>
+          <span>Vacuum Clean</span>
+          <span>Stain Removal</span>
+          <span>Dashboard Polish</span>
+          <span>Glass Clarity</span>
+          <!-- Duplicate for seamless scroll -->
+          <span>High Pressure</span>
+          <span>Mud Removal</span>
+          <span>Tyre Shine</span>
+          <span>Vacuum Clean</span>
+          <span>Stain Removal</span>
+          <span>Dashboard Polish</span>
+          <span>Glass Clarity</span>
+        </div>
+      </div>
+
+      <!-- Line 3: Fast Scroll -->
+      <div class="tag-row row-fast-delayed">
+        <div class="tag-track">
+          <span>Wax Coating</span>
+          <span>Standard Wash</span>
+          <span>Express Rinse</span>
+          <span>Premium Detail</span>
+          <span>Deep Clean</span>
+          <span>Interior Pro</span>
+          <span>Exterior Glow</span>
+          <span>Foam Bath</span>
+          <!-- Duplicate for seamless scroll -->
+          <span>Wax Coating</span>
+          <span>Standard Wash</span>
+          <span>Express Rinse</span>
+          <span>Premium Detail</span>
+          <span>Deep Clean</span>
+          <span>Interior Pro</span>
+          <span>Exterior Glow</span>
+          <span>Foam Bath</span>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- Modern Redesigned About Us Section -->
+    <section class="about-modern-section reveal-on-scroll">
+      <div class="about-grid">
+        <!-- Main About Us Card -->
+        <div class="about-card story-card">
+          <h2 class="section-heading">About Us</h2>
+          <p class="section-desc">Ganesh Car Washing is a trusted car care service in Kadi, providing high-quality washing, detailing, and maintenance with modern equipment and expert care.</p>
+          <div class="feature-pills">
+            <span>Premium Quality</span>
+            <span>Eco Friendly</span>
+            <span>Expert Team</span>
+          </div>
+        </div>
+
+        <!-- Ultra-Compact Merged Contact & Address Card -->
+        <div class="about-card combined-contact-card refined-card">
+          <div class="card-header-premium">
+            <svg class="header-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <h3 class="compact-title">Contact & Location</h3>
+          </div>
+
+          <div class="compact-contact-grid">
+            <!-- Separated Phone Block -->
+            <a href="tel:+919265597516" class="compact-item contact-main-box" style="text-decoration: none;">
+              <div class="icon-wrapper-premium phone-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l2.19-2.19a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              </div>
+              <div class="details">
+                <span class="label">Call Now</span>
+                <span class="val phone-link">92655 97516</span>
+              </div>
+            </a>
+            
+            <!-- Separated WhatsApp Block -->
+            <a href="https://wa.me/919265597516" target="_blank" class="compact-item contact-main-box" style="text-decoration: none;">
+              <div class="icon-wrapper-premium whatsapp-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.414 0 .004 5.422.002 12.056a11.81 11.81 0 001.591 5.95L0 24l6.111-1.605a11.776 11.776 0 005.934 1.586h.005c6.635 0 12.046-5.423 12.048-12.058a11.828 11.828 0 00-3.486-8.591l.002.002z"/></svg>
+              </div>
+              <div class="details">
+                <span class="label">Chat on WhatsApp</span>
+                <span class="val whatsapp-text" style="color: #25d366; font-weight: 800; font-size: 1.15rem;">Message Now</span>
+              </div>
+            </a>
+
+            <!-- Full Clickable Address Card -->
+            <a href="https://www.google.com/maps/search/Ganesh+Car+Washing+Kadi+Detroj+Road" target="_blank" class="location-banner-premium" style="text-decoration: none;">
+              <div class="icon-wrapper-premium loc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              </div>
+              <div class="address-details">
+                <p class="gujarati-address">ચંદન પાર્ટી પ્લોટ, સી.એ.જી. પેટ્રોલ પંપ ની સામે, શાયોના સોસાયટી પાસે, દેત્રોજ રોડ, કડી. 382715</p>
+              </div>
+            </a>
+
+            <!-- Standarized Email Card -->
+            <a href="mailto:ganeshcarwashingcenter@gmail.com" class="compact-item contact-main-box" style="text-decoration: none;">
+              <div class="icon-wrapper-premium mail-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              </div>
+              <div class="details">
+                <span class="label">Email Us</span>
+                 <span class="val email-text-val" style="font-size: 0.9rem; word-break: break-all;">ganeshcarwashingcenter@gmail.com</span>
+              </div>
+            </a>
+
+          </div>
+      </div>
+    </section>
+    <!-- Business Stats Section -->
+    <div class="stats-grid">
+      <div class="stat-item reveal-on-scroll">
+        <div class="stat-number">3+</div>
+        <div class="stat-label">Years Experience</div>
+      </div>
+      <div class="stat-item reveal-on-scroll">
+        <div class="stat-number">99%</div>
+        <div class="stat-label">Client Satisfaction</div>
+      </div>
+      <div class="stat-item reveal-on-scroll">
+        <div class="stat-number" id="washCount">500+</div>
+        <div class="stat-label">Cars Washed</div>
+      </div>
+      <div class="stat-item reveal-on-scroll">
+        <div class="stat-number" id="customerCount">300+</div>
+        <div class="stat-label">Happy Customers</div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="footer-brand-bg">GANESH CAR WASHING</div>
+    <p>© 2025 Ganesh Car Washing — All rights reserved.</p>
+    <p class="developer-credit">💻 Designed & Developed by Parth Patel | 📞 96649 00249</p>
+  </footer>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="modal-overlay">
+    <div class="modal-content success-card-premium">
+      <div class="success-icon-wrapper">
+        <img src="img/car-wash-icon.png" alt="Success" class="modal-icon-img">
+      </div>
+
+      <div class="success-brand-branding">
+        <img src="img/ganesh je whitout bg white.png" alt="Ganesh Logo" class="success-logo">
+        <span class="success-brand-name">Ganesh Car Washing</span>
+      </div>
+
+      <h3 class="success-title">Booking Successful!</h3>
+      
+      <div class="booking-id-container">
+        <span class="id-label">BOOKING ID</span>
+        <div class="id-value" id="bookingIdDisplay">#GCW73081</div>
+      </div>
+
+      <div class="success-message">
+        <p class="tagline">"Apki Gaadi, Hamari Zimmedari."</p>
+        <p class="sub-message">Sit back & relax — your car is in safe hands.</p>
+      </div>
+
+      <button onclick="closeModal()" class="btn-success-close">Awesome!</button>
+    </div>
+  </div>
+
+
+
+  <button id="backToTop" class="back-to-top" title="Back to Top">
+    ↑
+  </button>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

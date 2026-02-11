@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganesh Car Washing - Admin Console</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1"
+        rel="stylesheet">
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white transition-colors duration-200">
+
+    <!-- Login Section -->
+    <div id="loginSection" class="min-h-screen flex items-center justify-center p-4">
+        <div
+            class="bg-white dark:bg-gray-900 p-8 rounded-xl shadow-xl w-full max-w-md text-center border border-gray-100 dark:border-gray-800">
+            <h2 class="text-2xl font-black mb-2">Admin Login</h2>
+            <p class="text-gray-500 dark:text-gray-400 mb-8 font-medium">Ganesh Car Washing</p>
+
+            <!-- Step 1: Password Entry & Send OTP -->
+            <div id="step1_Password">
+                <input type="password" id="adminPassword" placeholder="Enter Admin Password"
+                    class="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800 mb-4 focus:ring-2 focus:ring-primary outline-none transition-all">
+                <button id="mainSendOtpBtn" onclick="verifyPassAndSendOtp()"
+                    class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-3 rounded-lg transition-colors">
+                    Send Email OTP
+                </button>
+                <div class="mt-6">
+                    <a href="javascript:void(0)" onclick="showForgotPage()"
+                        class="text-sm font-semibold text-primary hover:underline">Forgot Password?</a>
+                </div>
+            </div>
+
+            <!-- Step 2: Verify OTP -->
+            <div id="step2_VerifyOtp" class="hidden">
+                <p class="text-sm text-green-600 dark:text-green-400 font-bold mb-2">✓ Password Verified & OTP Sent</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Check your email for the 6-digit code.</p>
+                <input type="text" id="adminOtp" placeholder="Enter 6-Digit OTP" maxlength="6"
+                    class="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800 mb-4 text-center tracking-widest font-black text-xl focus:ring-2 focus:ring-primary outline-none">
+                <button onclick="verifyOtpStep()"
+                    class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-3 rounded-lg transition-colors">
+                    Verify & Login
+                </button>
+                <p id="otpTimer" class="text-xs text-gray-500 mt-4 font-medium"></p>
+            </div>
+
+            <!-- Forgot Password View -->
+            <div id="viewForgot" class="hidden">
+                <h3 class="text-lg font-bold mb-2">Reset Password</h3>
+                <p class="text-xs text-gray-500 mb-6 font-medium">Reset OTP will be sent to your registered email.</p>
+                <button id="forgotBtn" onclick="requestResetOtp()"
+                    class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 rounded-lg transition-colors">
+                    Send Reset OTP
+                </button>
+                <div id="resetGroup"
+                    class="hidden mt-6 pt-6 border-t border-dashed border-gray-200 dark:border-gray-700">
+                    <input type="text" id="resetOtp" placeholder="Enter 10-Digit OTP" maxlength="10"
+                        class="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800 mb-3 text-center focus:ring-2 focus:ring-primary outline-none">
+                    <input type="password" id="newPassword" placeholder="New Password"
+                        class="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800 mb-4 focus:ring-2 focus:ring-primary outline-none">
+                    <button onclick="resetPassword()"
+                        class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-3 rounded-lg transition-colors">
+                        Set New Password
+                    </button>
+                </div>
+                <div class="mt-6">
+                    <a href="javascript:void(0)" onclick="location.reload()"
+                        class="text-sm font-semibold text-gray-500 hover:text-gray-700 underline">← Back to Login</a>
+                </div>
+            </div>
+
+            <p id="loginMsg" class="text-red-500 mt-4 font-bold min-h-[1.25rem] text-sm"></p>
+            <a href="index.html"
+                class="block mt-8 text-sm font-semibold text-gray-400 hover:text-gray-600 transition-colors">← Back to
+                Home</a>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <!-- Dashboard Section -->
+    <div id="dashboardSection"
+        class="hidden min-h-screen flex bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 transition-colors duration-200">
+        <!-- Sidebar -->
+        <aside
+            class="w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col fixed h-full transition-colors duration-200 z-20">
+            <div class="p-6 flex items-center gap-3">
+                <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center overflow-hidden">
+                    <img src="ganesh je whitout bg white.png" alt="Ganesh Logo" class="w-full h-full object-contain" />
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">Ganesh Car Washing</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Admin Console</p>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 mt-4 space-y-1">
+                <a href="#" onclick="switchTab('daily')" id="navDaily"
+                    class="sidebar-item-active flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all">
+                    <span class="material-symbols-outlined text-xl">dashboard</span>
+                    Daily Bookings
+                </a>
+                <a href="#" onclick="switchTab('analytics')" id="navAnalytics"
+                    class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg font-medium transition-all">
+                    <span class="material-symbols-outlined text-xl">analytics</span>
+                    Analytics & Financials
+                </a>
+                <a href="#" onclick="switchTab('transactions')" id="navTransactions"
+                    class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg font-medium transition-all">
+                    <span class="material-symbols-outlined text-xl">payments</span>
+                    Transactions
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+                <button onclick="logout()"
+                    class="flex w-full items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-lg font-medium transition-all">
+                    <span class="material-symbols-outlined text-xl">logout</span>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 p-8 transition-colors duration-200 overflow-y-auto h-screen">
+
+            <!-- VIEW 1: Daily Bookings -->
+            <div id="viewDaily" class="block">
+                <header class="flex justify-between items-center mb-8">
+                    <h2 class="text-3xl font-bold tracking-tight">Daily Bookings</h2>
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 shadow-sm">
+                            <span class="text-xs font-bold text-slate-500 uppercase">From</span>
+                            <input type="date" id="filterDateFrom"
+                                class="bg-transparent border-none text-sm focus:ring-0 p-0 text-slate-700 dark:text-slate-300" />
+                        </div>
+                        <div
+                            class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 shadow-sm">
+                            <span class="text-xs font-bold text-slate-500 uppercase">To</span>
+                            <input type="date" id="filterDateTo"
+                                class="bg-transparent border-none text-sm focus:ring-0 p-0 text-slate-700 dark:text-slate-300" />
+                        </div>
+                        <button onclick="fetchBookings()"
+                            class="bg-primary hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95">
+                            <span class="material-symbols-outlined text-lg">search</span>
+                            Search
+                        </button>
+                    </div>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- Total Booking Card -->
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex justify-between items-start mb-4">
+                            <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Total Bookings</p>
+                            <div class="p-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg text-blue-600">
+                                <span class="material-symbols-outlined">event_note</span>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <h3 class="text-4xl font-bold" id="dailyTotal">0</h3>
+                            <p class="text-lg font-semibold text-slate-500" id="dailyTotalPrice">₹0</p>
+                        </div>
+                    </div>
+                    <!-- Pending Card -->
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3
+                                    class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                                    Total Pending</h3>
+                                <p
+                                    class="text-[10px] uppercase font-bold text-amber-500 bg-amber-50 dark:bg-amber-900/20 px-1.5 py-0.5 rounded-full inline-block">
+                                    <span id="dailyPendingPercent">0%</span> of Revenue
+                                </p>
+                            </div>
+                            <div class="p-2 bg-amber-50 dark:bg-amber-900/30 rounded-lg text-amber-600">
+                                <span class="material-symbols-outlined">pending_actions</span>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-2 mt-2">
+                            <h3 class="text-4xl font-bold text-slate-800 dark:text-slate-100" id="dailyPending">0</h3>
+                            <p class="text-lg font-semibold text-amber-600" id="dailyPendingPrice">₹0</p>
+                        </div>
+                    </div>
+                    <!-- Completed Card -->
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3
+                                    class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                                    Total Completed</h3>
+                                <p
+                                    class="text-[10px] uppercase font-bold text-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 px-1.5 py-0.5 rounded-full inline-block">
+                                    <span id="dailyCompletedPercent">0%</span> of Revenue
+                                </p>
+                            </div>
+                            <div class="p-2 bg-emerald-50 dark:bg-emerald-900/30 rounded-lg text-emerald-600">
+                                <span class="material-symbols-outlined">check_circle</span>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-2 mt-2">
+                            <h3 class="text-4xl font-bold text-slate-800 dark:text-slate-100" id="dailyCompleted">0</h3>
+                            <p class="text-lg font-semibold text-emerald-600" id="dailyCompletedPrice">₹0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div
+                        class="p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <h3 class="text-xl font-bold">Recent Activity</h3>
+                        <div class="flex items-center gap-3">
+                            <div class="relative">
+                                <span
+                                    class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+                                <input id="searchGuest" onkeyup="filterTable()"
+                                    class="pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm w-full sm:w-72 focus:ring-2 focus:ring-primary transition-all"
+                                    type="text" placeholder="Search by name, phone, or ID..." />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr
+                                    class="bg-slate-50/50 dark:bg-slate-800/50 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                    <th class="px-6 py-4">Guest Details</th>
+                                    <th class="px-6 py-4">Service</th>
+                                    <th class="px-6 py-4">Address</th>
+                                    <th class="px-6 py-4">Date & Time</th>
+                                    <th class="px-6 py-4">Price</th>
+                                    <th class="px-6 py-4">Status</th>
+                                    <th class="px-6 py-4 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookingTableBody" class="divide-y divide-slate-100 dark:divide-slate-800">
+                                <!-- Bookings Injected Here -->
+                            </tbody>
+                        </table>
+                        <div id="tableLoading" class="px-8 py-20 text-center hidden">
+                            <div
+                                class="animate-spin inline-block w-10 h-10 border-[3px] border-primary border-t-transparent rounded-full mb-4">
+                            </div>
+                            <p class="text-gray-500 font-bold tracking-tight">Syncing data...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 2: Analytics & Financials -->
+            <div id="viewAnalytics" class="hidden">
+                <header class="h-16 flex items-center justify-between mb-8">
+                    <h2 class="text-3xl font-bold tracking-tight">Booking Analytics & Financials</h2>
+                </header>
+
+                <section class="mb-8">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div
+                            class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="flex justify-between items-start mb-4">
+                                <span
+                                    class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total
+                                    Bookings</span>
+                                <div
+                                    class="w-10 h-10 bg-blue-50 dark:bg-blue-900/30 rounded-xl flex items-center justify-center text-blue-600 dark:text-blue-400">
+                                    <span class="material-symbols-outlined">event_note</span>
+                                </div>
+                            </div>
+                            <h3 class="text-3xl font-bold" id="analyticsTotal">0</h3>
+                            <div
+                                class="flex items-center gap-4 mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                                <div class="flex flex-col">
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase">Online</span>
+                                    <span class="text-sm font-bold text-blue-600" id="analyticsOnlineCount">0</span>
+                                </div>
+                                <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+                                <div class="flex flex-col">
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase">Manual In</span>
+                                    <span class="text-sm font-bold text-orange-500" id="analyticsManualCount">0</span>
+                                </div>
+                                <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+                                <div class="flex flex-col">
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase">Manual Out</span>
+                                    <span class="text-sm font-bold text-red-500" id="analyticsManualOutCount">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="flex justify-between items-start mb-4">
+                                <span
+                                    class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total
+                                    Pending</span>
+                                <div
+                                    class="w-10 h-10 bg-amber-50 dark:bg-amber-900/30 rounded-xl flex items-center justify-center text-amber-600 dark:text-amber-400">
+                                    <span class="material-symbols-outlined">pending_actions</span>
+                                </div>
+                            </div>
+                            <h3 class="text-3xl font-bold" id="analyticsPending">0</h3>
+                        </div>
+                        <div
+                            class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="flex justify-between items-start mb-4">
+                                <span
+                                    class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total
+                                    Completed</span>
+                                <div
+                                    class="w-10 h-10 bg-emerald-50 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                                    <span class="material-symbols-outlined">check_circle</span>
+                                </div>
+                            </div>
+                            <h3 class="text-3xl font-bold" id="analyticsCompleted">0</h3>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="space-y-4 mb-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl font-bold">Financial Summary</h2>
+                            <p class="text-sm text-slate-500">Revenue breakdown from all sources (Daily Estimated)</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div
+                            class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 border-l-4 border-l-primary">
+                            <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">Total Revenue
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-2xl font-bold" id="finTotalRevenue">₹0</span>
+                                <span
+                                    class="material-symbols-outlined text-slate-300 dark:text-slate-700">payments</span>
+                            </div>
+                        </div>
+                        <div
+                            class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">Online Income
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-2xl font-bold" id="finOnlineIncome">₹0</span>
+                                <span
+                                    class="material-symbols-outlined text-slate-300 dark:text-slate-700">language</span>
+                            </div>
+                        </div>
+                        <div
+                            class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">Offline /
+                                Manual Income</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-2xl font-bold" id="finManualIncome">₹0</span>
+                                <span
+                                    class="material-symbols-outlined text-slate-300 dark:text-slate-700">edit_note</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section
+                    class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div
+                        class="p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <h2 class="text-lg font-bold">Consolidated Bookings (Online + Manual)</h2>
+                        <!-- Search can be added here later -->
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr
+                                    class="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+                                    <th
+                                        class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        Guest Name</th>
+                                    <th
+                                        class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        Date</th>
+                                    <th
+                                        class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        Status</th>
+                                    <th
+                                        class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        Amount</th>
+                                    <th
+                                        class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        Source</th>
+                                </tr>
+                            </thead>
+                            <tbody id="consolidatedTableBody" class="divide-y divide-slate-100 dark:divide-slate-800">
+                                <!-- Data injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- VIEW 3: Transactions -->
+            <div id="viewTransactions" class="hidden">
+                <header class="h-16 flex items-center justify-between mb-8">
+                    <h2 class="text-3xl font-bold tracking-tight">Manual Entry & Expenses</h2>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm text-slate-500">From:</span>
+                            <input type="date" id="filterStartDate" onchange="filterManualTransactions()"
+                                class="text-sm rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm text-slate-500">To:</span>
+                            <input type="date" id="filterEndDate" onchange="filterManualTransactions()"
+                                class="text-sm rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary">
+                        </div>
+                        <button onclick="exportToCSV()"
+                            class="bg-white hover:bg-slate-50 text-emerald-600 border border-emerald-200 px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all">
+                            <span class="material-symbols-outlined text-sm">table_view</span>
+                            Export Data
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Dashboard Cards for Transactions -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <!-- Net Balance Card -->
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm border-l-4 border-l-blue-500">
+                        <div class="flex justify-between items-start mb-4">
+                            <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Net
+                                Balance (Profit)</p>
+                            <div class="p-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg text-blue-600">
+                                <span class="material-symbols-outlined">account_balance_wallet</span>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <h3 class="text-4xl font-bold" id="transNetBalance">₹0</h3>
+                        </div>
+                    </div>
+                    <!-- Total Money In -->
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden border-l-4 border-l-emerald-500">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3
+                                    class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                                    Total Money In</h3>
+                                <p
+                                    class="text-[10px] uppercase font-bold text-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 px-1.5 py-0.5 rounded-full inline-block">
+                                    <span id="transInPercent">0%</span> of Total Flow
+                                </p>
+                            </div>
+                            <div class="p-2 bg-emerald-50 dark:bg-emerald-900/30 rounded-lg text-emerald-600">
+                                <span class="material-symbols-outlined">add_circle</span>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-2 mt-2">
+                            <h3 class="text-4xl font-bold text-slate-800 dark:text-slate-100" id="transInCount">0</h3>
+                            <p class="text-lg font-semibold text-emerald-600" id="transInAmount">₹0</p>
+                        </div>
+                    </div>
+                    <!-- Total Money Out -->
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden border-l-4 border-l-red-500">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3
+                                    class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                                    Total Money Out</h3>
+                                <p
+                                    class="text-[10px] uppercase font-bold text-red-500 bg-red-50 dark:bg-red-900/20 px-1.5 py-0.5 rounded-full inline-block">
+                                    <span id="transOutPercent">0%</span> of Total Flow
+                                </p>
+                            </div>
+                            <div class="p-2 bg-red-50 dark:bg-red-900/30 rounded-lg text-red-600">
+                                <span class="material-symbols-outlined">remove_circle</span>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-2 mt-2">
+                            <h3 class="text-4xl font-bold text-slate-800 dark:text-slate-100" id="transOutCount">0</h3>
+                            <p class="text-lg font-semibold text-red-600" id="transOutAmount">₹0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-1 max-w-5xl mx-auto">
+                    <div class="mb-8">
+                        <div class="flex items-center gap-8 border-b border-slate-200 dark:border-slate-800">
+                            <button id="tab-money-in" onclick="switchTransactionTab('money-in')"
+                                class="pb-4 text-sm font-semibold transition-all border-b-2 border-primary text-primary flex items-center gap-2">
+                                <span class="material-symbols-outlined text-xl">add_circle</span>
+                                Money In (Sales)
+                            </button>
+                            <button id="tab-money-out" onclick="switchTransactionTab('money-out')"
+                                class="pb-4 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-all border-b-2 border-transparent flex items-center gap-2">
+                                <span class="material-symbols-outlined text-xl">remove_circle</span>
+                                Money Out (Expenses)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div
+                        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden mb-8">
+                        <!-- Money In Form -->
+                        <form id="form-money-in" class="p-8" onsubmit="handleMoneyIn(event)">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Customer
+                                        Name</label>
+                                    <input required name="customerName"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                        placeholder="e.g. Rahul Patel" type="text" />
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Mobile
+                                        Number</label>
+                                    <input required name="mobile"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                        placeholder="+91..." type="tel" />
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Vehicle
+                                        Number</label>
+                                    <input required name="vehicleNumber"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary uppercase"
+                                        placeholder="GJ01AB1234" type="text" />
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Vehicle
+                                        Type</label>
+                                    <select required name="vehicleType"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary">
+                                        <option value="Car">Car</option>
+                                        <option value="Bike">Bike</option>
+                                        <option value="Rickshaw">Rickshaw</option>
+                                        <option value="Heavy Vehicle">Heavy Vehicle</option>
+                                        <option value="Tractor">Tractor</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Date</label>
+                                    <input required name="date"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                        type="date" />
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Service
+                                        Type</label>
+                                    <select required name="serviceType"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary">
+                                        <option value="Quick Wash">Quick Wash (₹150)</option>
+                                        <option value="Normal Washing (Small)">Normal Washing Small (₹250)</option>
+                                        <option value="Normal Washing (Big)">Normal Washing Big (₹350)</option>
+                                        <option value="Premium Washing">Premium Washing (₹500)</option>
+                                        <option value="Deep Cleaning">Deep Cleaning (₹1500)</option>
+                                        <option value="Bike Wash">Bike Wash (₹70)</option>
+                                        <option value="Rickshaw Wash">Rickshaw Wash (₹100)</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Payment
+                                        Method</label>
+                                    <select required name="paymentMethod"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary">
+                                        <option value="Cash">Cash</option>
+                                        <option value="Online">Online / UPI</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Amount
+                                        (₹)</label>
+                                    <input required name="amount"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                        placeholder="0.00" type="number" />
+                                </div>
+                                <div class="md:col-span-2 lg:col-span-1 space-y-2">
+                                    <label
+                                        class="text-sm font-medium text-slate-700 dark:text-slate-300">Description</label>
+                                    <textarea name="description"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                        rows="1" placeholder="Optional notes"></textarea>
+                                </div>
+                            </div>
+                            <div class="flex justify-end gap-3">
+                                <button
+                                    class="px-8 py-2.5 rounded-lg bg-primary text-white font-semibold hover:bg-blue-600 shadow-lg shadow-blue-500/20 transition-all"
+                                    type="submit">Record Sale</button>
+                            </div>
+                        </form>
+
+                        <!-- Money Out Form -->
+                        <form id="form-money-out" class="p-8 hidden" onsubmit="handleMoneyOut(event)">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Expense
+                                        Category</label>
+                                    <select required name="category" id="expense-category"
+                                        onchange="toggleExpenseFields()"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary">
+                                        <option value="Supplies">Supplies (Foam, Polish, Rumal, etc.)</option>
+                                        <option value="Utilities">Utilities</option>
+                                        <option value="Staff Salary">Staff Salary</option>
+                                        <option value="Staff Advance">Staff Salary Advance</option>
+                                        <option value="Rent">Office Rent</option>
+                                        <option value="Maintenance">Equipment Maintenance</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+
+                                <!-- Conditional Fields -->
+                                <div class="space-y-2 hidden" id="field-staff-name">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Staff
+                                        Name</label>
+                                    <input name="staffName"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                        placeholder="Enter Staff Name" type="text" />
+                                </div>
+                                <div class="space-y-2 hidden" id="field-equipment-name">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Equipment
+                                        Name</label>
+                                    <input name="equipmentName"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                        placeholder="e.g. Pressure Washer" type="text" />
+                                </div>
+                                <div class="space-y-2 " id="field-supplies-name">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Supply Item
+                                        Name</label>
+                                    <input name="supplyName"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                        placeholder="e.g. Car Shampoo" type="text" />
+                                </div>
+                                <div class="space-y-2 hidden" id="field-utilities-name">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Utility
+                                        Name</label>
+                                    <input name="utilityName"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                        placeholder="e.g. Electricity Bill" type="text" />
+                                </div>
+                                <div class="space-y-2 hidden" id="field-rent-name">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Rent
+                                        Name/Month</label>
+                                    <input name="rentName"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                        placeholder="e.g. Shop Rent Oct" type="text" />
+                                </div>
+                                <div class="space-y-2 hidden" id="field-other-name">
+                                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Other Expense
+                                        Name</label>
+                                    <input name="otherName"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                        placeholder="Enter Details" type="text" />
+                                </div>
+
+
+                                <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div class="space-y-2">
+                                        <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Payment
+                                            Method</label>
+                                        <select required name="paymentMethod"
+                                            class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary">
+                                            <option value="Cash">Cash</option>
+                                            <option value="Online">Online / UPI</option>
+                                        </select>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Amount
+                                            (₹)</label>
+                                        <input required name="amount"
+                                            class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                            placeholder="0.00" type="number" />
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label
+                                            class="text-sm font-medium text-slate-700 dark:text-slate-300">Date</label>
+                                        <input required name="date"
+                                            class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                            type="date" />
+                                    </div>
+                                </div>
+                                <div class="md:col-span-2 space-y-2">
+                                    <label
+                                        class="text-sm font-medium text-slate-700 dark:text-slate-300">Description</label>
+                                    <textarea name="description"
+                                        class="w-full rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-primary focus:border-primary"
+                                        rows="2"></textarea>
+                                </div>
+                            </div>
+                            <div class="flex justify-end gap-3">
+                                <button
+                                    class="px-8 py-2.5 rounded-lg bg-red-500 text-white font-semibold hover:bg-red-600 shadow-lg shadow-red-500/20 transition-all"
+                                    type="submit">Record Expense</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="mt-12">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold">Recent Entries (Offline)</h3>
+                        </div>
+                        <div
+                            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                            <table class="w-full text-left text-sm">
+                                <thead>
+                                    <tr
+                                        class="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                                        <th class="px-6 py-4 font-semibold uppercase tracking-wider">Type</th>
+                                        <th class="px-6 py-4 font-semibold uppercase tracking-wider">Details</th>
+                                        <th class="px-6 py-4 font-semibold uppercase tracking-wider">Category / Service
+                                        </th>
+                                        <th class="px-6 py-4 font-semibold uppercase tracking-wider">Amount</th>
+                                        <th class="px-6 py-4 font-semibold uppercase tracking-wider">Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionsTableBody"
+                                    class="divide-y divide-slate-200 dark:divide-slate-800">
+                                    <!-- Injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- Dark Mode Toggle (Floating) or Integrated? User had it floating -->
+        <button
+            class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:scale-110 transition-all z-50"
+            onclick="toggleDarkMode()">
+            <span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
+        </button>
+
+        <script>
+            function toggleDarkMode() {
+                const html = document.documentElement;
+                const icon = document.getElementById('theme-icon');
+                if (html.classList.contains('dark')) {
+                    html.classList.remove('dark');
+                    icon.textContent = 'dark_mode';
+                } else {
+                    html.classList.add('dark');
+                    icon.textContent = 'light_mode';
+                }
+            }
+        </script>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+
+</html>

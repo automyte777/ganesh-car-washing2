@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <title>Book Your Wash - Ganesh Car Washing</title>
+    <link rel="stylesheet" href="style/booking-style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- Premium Navbar/Header -->
+  <header class="main-header">
+    <div class="nav-container">
+      <div class="brand-box" onclick="window.location.href='index.html'">
+        <img src="img/logo4.png" alt="Ganesh Logo" class="brand-logo">
+        <div class="brand-text">
+          <h1 class="brand-name">Ganesh Car <span class="accent">Washing</span></h1>
+          <p class="brand-tagline">Premium Detailing Center</p>
+        </div>
+      </div>
+      <div class="header-offer-marquee">
+        <div class="marquee-content">
+          <span>✨ Free Pickup & Drop on Car Bookings (Kadi Location) ✨</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="theme-switch-btn" title="Toggle Theme">
+          <span class="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="booking-page-container">
+    <div class="back-link-wrapper">
+      <a href="index.html" class="back-home-btn">
+        <span class="icon">←</span> Back to Home
+      </a>
+    </div>
+
+    <div class="booking-main-grid">
+      <!-- Booking Form Card -->
+      <section class="booking-card premium-glass">
+        <div class="card-header">
+          <span class="badge">EASY BOOKING</span>
+          <h2 class="card-title">Book Your Wash</h2>
+          <p class="card-subtitle">Fill in the details to schedule your professional cleaning.</p>
+        </div>
+
+        <form id="bookingForm" class="premium-form">
+          <div class="form-grid">
+            <div class="input-group floating-group">
+              <input type="text" name="fullName" id="fullName" placeholder=" " required>
+              <label for="fullName">👤 Full Name</label>
+            </div>
+
+            <div class="input-group floating-group">
+              <input type="tel" name="phone" id="phone" pattern="[0-9]{10}" placeholder=" " required>
+              <label for="phone">📞 Mobile Number</label>
+            </div>
+
+            <div class="input-group floating-group full-width">
+              <textarea name="address" id="address" rows="1" placeholder=" " required></textarea>
+              <label for="address">📍 Owner Address</label>
+            </div>
+
+            <div class="input-group floating-group">
+              <input type="text" name="carNumber" id="carNumber" placeholder=" " required>
+              <label for="carNumber">🚗 Vehicle Number</label>
+            </div>
+
+            <div class="input-group floating-group">
+              <select name="serviceType" id="serviceType" required>
+                <option value="" disabled selected hidden></option>
+                <option value="Half Washing (Bahar ni Safai) ₹150">🧼 કાર હાફ વોશ (બહારની સફાઈ) ₹150</option>
+                <option value="Normal Washing (Small) ₹250">🚿 કાર નોર્મલ વોશ (Small) ₹250</option>
+                <option value="Normal Washing (Big) ₹350">🚿 કાર નોર્મલ વોશ (Big) ₹350</option>
+                <option value="Premium Washing ₹500">✨ કાર પ્રીમિયમ વોશ ₹500</option>
+                <option value="Deep Cleaning (Full Wash) ₹1500">💎 કાર ડીપ ક્લીનિંગ ₹1500</option>
+                <option value="Bike Wash ₹70">🏍️ બાઈક વોશ ₹70</option>
+                <option value="Rickshaw Wash ₹100">🛺 રિક્ષા વોશ ₹100</option>
+                <option value="Mini Traveller Wash ₹1500">🚐 મિની ટ્રાવેલર ₹1500</option>
+                <option value="56 Seater Traveller Wash ₹2000">🚐 56 સીટર ટ્રાવેલર ₹2000</option>
+                <option value="Tractor & Chhota Hathi Wash ₹400">🚜 ટ્રેક્ટર & છોટા હાથી ₹400</option>
+              </select>
+              <label for="serviceType">🛠️ Service Type</label>
+            </div>
+
+            <div class="input-group floating-group">
+              <input type="date" name="date" id="dateInput" placeholder=" " required>
+              <label for="dateInput">📅 Booking Date</label>
+            </div>
+
+            <div class="input-group floating-group">
+              <select name="timeSlot" id="slotSelect" required>
+                <option value="" disabled selected hidden></option>
+              </select>
+              <label for="slotSelect">🕒 Select Time Slot</label>
+            </div>
+
+            <div id="pickupDropSection" class="form-section full-width">
+              <label class="section-label">🚚 Pickup & Drop Service (Car only)</label>
+              <div class="radio-flex">
+                <label class="custom-radio">
+                  <input type="radio" name="pickupDrop" value="Self" required checked>
+                  <div class="radio-box">
+                    <span class="emoji">🏠</span>
+                    <span class="txt">Self Visit</span>
+                  </div>
+                </label>
+                <label class="custom-radio">
+                  <input type="radio" name="pickupDrop" value="Pickup & Drop">
+                  <div class="radio-box">
+                    <span class="emoji">🚚</span>
+                    <span class="txt">Free Pickup</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+            
+            <div class="terms-check-wrapper full-width">
+              <label class="checkbox-container">
+                <input type="checkbox" id="termsCheckbox" required>
+                <span class="checkmark"></span>
+                <span class="label-text">I agree to the <a href="#termsSection" class="terms-link">Terms & Conditions</a></span>
+              </label>
+            </div>
+
+            <div class="submit-wrapper full-width">
+              <button type="submit" id="submitBtn" class="btn-primary-glow">
+                Confirm Your Booking
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Search & Status Card -->
+      <aside class="side-panel">
+        <div class="search-card premium-glass">
+          <div class="card-header centered">
+            <span class="badge blue">STATUS CHECK</span>
+            <h3 class="card-title-small">Find Your Booking</h3>
+            <p class="card-subtitle">Check your appointment status in real-time.</p>
+          </div>
+          <div class="search-box">
+            <div class="input-group floating-group">
+              <input type="text" id="searchBookingId" placeholder=" ">
+              <label for="searchBookingId">🆔 Booking ID</label>
+            </div>
+            <div class="input-group floating-group">
+              <input type="tel" id="searchMobile" placeholder=" " maxlength="10">
+              <label for="searchMobile">📱 Mobile Number</label>
+            </div>
+            <button id="searchBtn" class="btn-secondary-outline">Check Status</button>
+          </div>
+          <div class="location-promo">
+            <a href="https://www.google.com/maps/search/Ganesh+Car+Washing+Kadi+Detroj+Road" target="_blank" class="map-link">
+              <span class="map-icon">📍</span> View Our Location
+            </a>
+            <p class="guj-text">ગણેશ કાર વોશિંગ લોકેશન</p>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- Terms & Conditions Section -->
+    <section id="termsSection" class="terms-grid-container">
+      <div class="section-header centered">
+        <h2 class="section-title-premium ">Terms & <span class="accent">Conditions</span></h2>
+        <p class="section-desc">Please read our service policy carefully before booking.</p>
+      </div>
+
+      <div class="terms-grid">
+        <div class="term-item glass-mini">
+          <div class="term-icon-bg">💰</div>
+          <p>બુકિંગ ચાર્જ ₹100/- રહેશે. આ રકમ તમારી કુલ સર્વિસ રકમમાંથી બાદ કરવામાં આવશે. 👉 ઉદાહરણ: સર્વિસ ₹250 – બુકિંગ ₹100 = ચૂકવવાની રકમ ₹150</p>
+        </div>
+        <div class="term-item glass-mini">
+          <div class="term-icon-bg">⏳</div>
+          <p>બુકિંગ કર્યા બાદ કોઈ કારણસર હાજર રહી ન શકાય તો, આ બુકિંગ 48 કલાક સુધી માન્ય ગણાશે.</p>
+        </div>
+        <div class="term-item glass-mini">
+          <div class="term-icon-bg">🏠</div>
+          <p>કાર પીકઅપ અને ડ્રોપ સર્વિસ સંપૂર્ણપણે મફત આપવામાં આવશે. (only for kadi city)</p>
+        </div>
+        <div class="term-item glass-mini">
+          <div class="term-icon-bg">🛡️</div>
+          <p>કારમાં રહેલી કોઈપણ વ્યક્તિગત વસ્તુની જવાબદારી કાર માલિકની રહેશે. વસ્તુ ગુમાવા કે નુકસાન માટે સંસ્થા જવાબદાર રહેશે નહીં.</p>
+        </div>
+        <div class="term-item glass-mini">
+          <div class="term-icon-bg">🚗</div>
+          <p>જૂના સ્ક્રેચ, ડેન્ટ, કલર ફેડિંગ અથવા પહેલેથી રહેલી ખામી માટે કાર વોશિંગ સેન્ટર જવાબદાર રહેશે નહીં.</p>
+        </div>
+        <div class="term-item glass-mini">
+          <div class="term-icon-bg">🚿</div>
+          <p>જો કાર ખૂબ જ ગંદી હોય (કીચડ, પેટ હેર, ભારે સ્ટેન વગેરે), તો સ્થિતિ મુજબ વધારાનો ચાર્જ લાગુ પડી શકે છે.</p>
+        </div>
+        <div class="term-item glass-mini">
+          <div class="term-icon-bg">✅</div>
+          <p>સર્વિસ પૂર્ણ થયા બાદ કોઈ ફરિયાદ હોય તો તુરંત જ સ્થળ પર જાણ કરવી જરૂરી છે. પછીથી કરેલી ફરિયાદ માન્ય ગણાશે નહીં.</p>
+        </div>
+        <div class="term-item glass-mini">
+          <div class="term-icon-bg">☁️</div>
+          <p>હવામાન અથવા અનિવાર્ય કારણોસર સર્વિસ સમય બદલાઈ શકે છે અથવા રી-શેડ્યૂલ થઈ શકે છે.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal-overlay">
+        <div class="modal-content success-card-premium">
+            <div class="success-icon-wrapper">
+                <img src="img/car-wash-icon.png" alt="Success" class="modal-icon-img">
+            </div>
+
+            <div class="success-brand-branding">
+                <img src="img/ganesh je whitout bg white.png" alt="Ganesh Logo" class="success-logo">
+                <span class="success-brand-name">Ganesh Car Washing</span>
+            </div>
+
+            <h3 class="success-title">Booking Successful!</h3>
+            
+            <div class="booking-id-container">
+                <span class="id-label">BOOKING ID</span>
+                <div class="id-value" id="bookingIdDisplay">#GCW73081</div>
+            </div>
+
+            <div class="success-message">
+                <p class="tagline">"Apki Gaadi, Hamari Zimmedari."</p>
+                <p class="sub-message">Sit back & relax — your car is in safe hands.</p>
+            </div>
+
+            <button onclick="closeModal()" class="btn-success-close">Awesome!</button>
+        </div>
+    </div>
+
+    <!-- Booking Details Modal -->
+    <div id="bookingDetailsModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>📋 Your Booking Details <span id="totalBookingCount"
+                    style="background:#007bff; color:white; padding:2px 8px; border-radius:12px; font-size:0.8em; margin-left:5px;">0</span>
+            </h3>
+
+            <!-- Tabs Control -->
+            <div class="tabs-container">
+                <button class="tab-btn active" onclick="switchTab('pending')">⏳ Pending <span id="pendingCount"
+                        style="background:#ffc107; color:black; padding:2px 6px; border-radius:10px; font-size:0.8em; margin-left:5px;">0</span></button>
+                <button class="tab-btn" onclick="switchTab('completed')">✅ Completed <span id="completedCount"
+                        style="background:#28a745; color:white; padding:2px 6px; border-radius:10px; font-size:0.8em; margin-left:5px;">0</span></button>
+            </div>
+
+            <!-- Tab Content Areas -->
+            <div id="pendingBookings" class="tab-content active">
+                <!-- Pending Bookings will be loaded here -->
+                <p class="empty-msg">No pending bookings found.</p>
+            </div>
+
+            <div id="completedBookings" class="tab-content">
+                <!-- Completed Bookings will be loaded here -->
+                <p class="empty-msg">No completed service history.</p>
+            </div>
+
+            <button onclick="closeBookingDetailsModal()" class="close-btn-modal">Close</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+  <footer class="main-footer">
+    <div class="footer-brand-bg">GANESH CAR WASHING</div>
+    <p>© 2025 Ganesh Car Washing — All rights reserved.</p>
+    <p class="developer-credit">💻 Designed & Developed by Parth Patel | 📞 96649 00249</p>
+  </footer>
+
+    <button id="backToTop" class="back-to-top" title="Back to Top">
+      ↑
+    </button>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

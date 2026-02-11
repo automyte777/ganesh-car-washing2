@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganesh Car Wash - Connection Debugger</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .box {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 8px;
+            width: 70%;
+        }
+
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+            background: #007bff;
+            color: white;
+            border: none;
+        }
+
+        #output {
+            background: #f4f4f4;
+            padding: 10px;
+            border: 1px solid #ddd;
+            min-height: 100px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .help {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>🔍 Connection Debugger</h2>
+    <p>Use this page to test if your Website can talk to Google Sheets.</p>
+
+    <div class="box">
+        <h3>1. Test Search</h3>
+        <input type="text" id="mobile" placeholder="Enter Mobile Number (e.g. 9664900249)" value="9664900249">
+        <button onclick="testSearch()">Test Now</button>
+    </div>
+
+    <div class="box">
+        <h3>2. Result (Raw Output)</h3>
+        <div id="output">Waiting for test...</div>
+    </div>
+
+    <div class="box help">
+        <h3>⚠️ How to Read the Result:</h3>
+        <ul>
+            <li><b>Response starts with <code>&lt;!DOCTYPE html&gt;</code>:</b><br> <span class="error">❌ PERMISSION
+                    ERROR.</span> You did not select "Anyone" during deployment.</li>
+            <li><b>Response starts with <code>{"success":...}</code>:</b><br> <span class="success">✅ CONNECTION
+                    SUCCESS.</span> But maybe ID/Phone data doesn't match.</li>
+            <li><b>Response says "Failed to fetch":</b><br> <span class="error">❌ URL/NETWORK ERROR.</span> The URL is
+                wrong or internet is down.</li>
+        </ul>
+    </div>
+
+    <script>
+        // PASTE YOUR LATEST URL HERE AUTOMATICALLY
+        const API_URL = "https://script.google.com/macros/s/AKfycbz9_2EaM1Yfzc1PMBsZ1XkhDo0dPc5vt8Jd5PG8gR5CBlikfxF2Fq3jLOl7D22oSqii/exec";
+
+        async function testSearch() {
+            const mobile = document.getElementById('mobile').value.trim();
+            const output = document.getElementById('output');
+
+            output.innerHTML = "⏳ Connecting to Google Server...\nURL: " + API_URL;
+            output.style.color = "black";
+
+            try {
+                const response = await fetch(`${API_URL}?action=search&mobile=${encodeURIComponent(mobile)}`);
+                const text = await response.text();
+
+                output.textContent = text;
+
+                if (text.includes("<!DOCTYPE html")) {
+                    output.innerHTML += "\n\n❌ ERROR DETECTED: This is HTML, not data. \n👉 You must Deploy as Web App -> Who has access -> 'Anyone'.";
+                    output.style.color = "red";
+                } else {
+                    try {
+                        const json = JSON.parse(text);
+                        if (json.bookings && json.bookings.length > 0) {
+                            output.innerHTML += "\n\n✅ SUCCESS: Found " + json.bookings.length + " booking(s)!";
+                            output.style.color = "green";
+                        } else {
+                            output.innerHTML += "\n\n⚠️ CONNECTED, BUT NO DATA: Server works, but no booking found for this number.";
+                            output.style.color = "orange";
+                        }
+                    } catch (e) {
+                        output.innerHTML += "\n\n❌ JSON PARSE ERROR: Server sent invalid data.";
+                    }
+                }
+
+            } catch (error) {
+                output.textContent = "❌ NETWORK ERROR: " + error.message;
+                output.style.color = "red";
+            }
+        }
+    </script>
+
+</body>
+
+</html>
